@@ -35,7 +35,8 @@ export function App({ dependencias }: { dependencias?: Dependencias }) {
       <ProvedorDeDependencias dependencias={dependencias}>
         <ProvedorDeTema>
           <LimiteDeErro>
-            <BrowserRouter>
+            {/* Comportamentos do React Router v7 já ligados: a migração futura não muda nada. */}
+            <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
               <Rotas />
             </BrowserRouter>
           </LimiteDeErro>

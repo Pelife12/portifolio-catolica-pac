@@ -46,7 +46,7 @@ export function ContadorDeTemperatura({ valor, aoMudar, desabilitado = false }: 
       <div className="contador">
         <BotaoDePasso
           sinal="−"
-          descricao={`Diminuir ${PASSO_TEMPERATURA} grau`}
+          descricao={`Diminuir ${formatarTemperatura(PASSO_TEMPERATURA)} grau`}
           desabilitado={desabilitado || valor <= TEMPERATURA_MINIMA}
           repeticao={diminuir}
         />
@@ -65,7 +65,7 @@ export function ContadorDeTemperatura({ valor, aoMudar, desabilitado = false }: 
 
         <BotaoDePasso
           sinal="+"
-          descricao={`Aumentar ${PASSO_TEMPERATURA} grau`}
+          descricao={`Aumentar ${formatarTemperatura(PASSO_TEMPERATURA)} grau`}
           desabilitado={desabilitado || valor >= TEMPERATURA_MAXIMA}
           repeticao={aumentar}
         />

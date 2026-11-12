@@ -6,7 +6,6 @@
     "moduleResolution": "bundler",
     "strict": true,
     "skipLibCheck": true,
-    "composite": true,
     "noEmit": true,
     "types": ["node"]
   },

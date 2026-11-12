@@ -6,11 +6,11 @@
   "description": "PWA de campo para rastreabilidade e certificação de compostagem orgânica.",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "npm run tipos && vite build",
     "preview": "vite preview",
     "teste": "vitest run",
     "teste:watch": "vitest",
-    "tipos": "tsc --noEmit"
+    "tipos": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.59.0",
