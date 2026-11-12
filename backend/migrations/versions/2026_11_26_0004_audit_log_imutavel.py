@@ -10,14 +10,14 @@ cliente (a API, um script ou alguém no psql). Correção legítima de auditoria
 um novo registro, nunca a alteração do antigo.
 """
 
-from typing import Sequence, Union
+from collections.abc import Sequence
 
 from alembic import op
 
 revision: str = "0004_audit_log_imutavel"
-down_revision: Union[str, None] = "0003_indices_de_desempenho"
-branch_labels: Union[str, Sequence[str], None] = None
-depends_on: Union[str, Sequence[str], None] = None
+down_revision: str | None = "0003_indices_de_desempenho"
+branch_labels: str | Sequence[str] | None = None
+depends_on: str | Sequence[str] | None = None
 
 
 _FUNCAO = """

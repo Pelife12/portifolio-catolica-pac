@@ -11,6 +11,7 @@ from fastapi import Depends
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.application.ports.relatorios import GeradorDeLaudo
 from app.application.ports.repositorios import (
     AfericaoRepository,
     AlertaRepository,
@@ -21,7 +22,6 @@ from app.application.ports.repositorios import (
     UsinaRepository,
     UsuarioRepository,
 )
-from app.application.ports.relatorios import GeradorDeLaudo
 from app.application.ports.seguranca import GeradorDeToken, HashDeSenha
 from app.application.services.afericao_service import AfericaoService
 from app.application.services.alerta_service import AlertaService
@@ -45,10 +45,10 @@ from app.infrastructure.database.session import get_session
 from app.infrastructure.database.verificador_de_saude_postgres import (
     VerificadorDeSaudePostgres,
 )
+from app.infrastructure.relatorios.laudo_pdf_reportlab import GeradorDeLaudoReportLab
 from app.infrastructure.repositories.afericao_repository_sqlalchemy import (
     AfericaoRepositorySQLAlchemy,
 )
-from app.infrastructure.relatorios.laudo_pdf_reportlab import GeradorDeLaudoReportLab
 from app.infrastructure.repositories.alerta_repository_sqlalchemy import (
     AlertaRepositorySQLAlchemy,
 )

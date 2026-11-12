@@ -14,14 +14,14 @@ O histórico de aferições por leira já é coberto por ix_afericoes_leira_regi
 (migration inicial).
 """
 
-from typing import Sequence, Union
+from collections.abc import Sequence
 
 from alembic import op
 
 revision: str = "0003_indices_de_desempenho"
-down_revision: Union[str, None] = "0002_afericao_trava_temporal"
-branch_labels: Union[str, Sequence[str], None] = None
-depends_on: Union[str, Sequence[str], None] = None
+down_revision: str | None = "0002_afericao_trava_temporal"
+branch_labels: str | Sequence[str] | None = None
+depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:

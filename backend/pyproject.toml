@@ -34,7 +34,19 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "C4"]
+# UP042: os enums herdam de (str, Enum) de propósito — são persistidos como ENUM do
+# PostgreSQL e comparados com strings; StrEnum mudaria o str() de cada membro.
+ignore = ["UP042"]
+
+[tool.ruff.lint.per-file-ignores]
+# Migration inicial gerada a partir dos modelos: linhas longas de DDL, não editamos à mão.
+"migrations/versions/2026_08_13_0001_criacao_inicial.py" = ["E501"]
+
+[tool.ruff.lint.flake8-bugbear]
+# Query()/Depends() como valor padrão é o idioma do FastAPI, não um bug.
+extend-immutable-calls = ["fastapi.Query", "fastapi.Depends"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]

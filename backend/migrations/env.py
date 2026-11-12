@@ -18,11 +18,10 @@ from alembic import context
 from sqlalchemy.ext.asyncio import async_engine_from_config
 from sqlalchemy.pool import NullPool
 
-from app.infrastructure.config.settings import get_settings
-from app.infrastructure.database.base import Base
-
 # Importar o pacote de modelos registra todas as tabelas em Base.metadata.
 import app.infrastructure.database.models  # noqa: F401
+from app.infrastructure.config.settings import get_settings
+from app.infrastructure.database.base import Base
 
 config = context.config
 

@@ -10,7 +10,9 @@ from app.infrastructure.security.token_jwt import GeradorDeTokenJWT
 
 def _gerador(expira_minutos: int = 60) -> GeradorDeTokenJWT:
     return GeradorDeTokenJWT(
-        segredo="segredo-de-teste", algoritmo="HS256", expira_minutos=expira_minutos
+        segredo="segredo-de-teste-com-32-bytes-ou-mais!!",
+        algoritmo="HS256",
+        expira_minutos=expira_minutos,
     )
 
 
@@ -35,8 +37,8 @@ def test_token_invalido_e_rejeitado():
 
 
 def test_token_assinado_com_outro_segredo_e_rejeitado():
-    emissor = GeradorDeTokenJWT("segredo-A", "HS256", 60)
-    verificador = GeradorDeTokenJWT("segredo-B", "HS256", 60)
+    emissor = GeradorDeTokenJWT("segredo-A-" + "a" * 32, "HS256", 60)
+    verificador = GeradorDeTokenJWT("segredo-B-" + "b" * 32, "HS256", 60)
 
     token = emissor.gerar_token_de_acesso(uuid.uuid4(), "gestor")
 

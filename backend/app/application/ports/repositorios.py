@@ -8,9 +8,8 @@ sobre os modelos do banco, que aqui exercem o papel de entidades persistentes.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from uuid import UUID
-
 from decimal import Decimal
+from uuid import UUID
 
 from app.infrastructure.database.models.afericao import Afericao
 from app.infrastructure.database.models.alerta import Alerta

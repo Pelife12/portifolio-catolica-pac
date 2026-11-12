@@ -25,6 +25,10 @@ from app.domain.exceptions import (
 
 logger = logging.getLogger(__name__)
 
+# 422 numérico: o nome da constante mudou no Starlette (ENTITY → CONTENT) e as
+# duas versões convivem dentro da faixa de dependências do projeto.
+_HTTP_422 = 422
+
 # Mapeamento das exceções mais específicas primeiro: a resolução percorre a MRO
 # da exceção, então subclasses caem no ancestral conhecido mais próximo.
 _STATUS_POR_EXCECAO: dict[type[ErroDeDominio], int] = {
@@ -33,7 +37,7 @@ _STATUS_POR_EXCECAO: dict[type[ErroDeDominio], int] = {
     AcessoNegado: status.HTTP_403_FORBIDDEN,
     RecursoNaoEncontrado: status.HTTP_404_NOT_FOUND,
     EntidadeDuplicada: status.HTTP_409_CONFLICT,
-    RegraDeNegocioViolada: status.HTTP_422_UNPROCESSABLE_ENTITY,
+    RegraDeNegocioViolada: _HTTP_422,
     ServicoIndisponivel: status.HTTP_503_SERVICE_UNAVAILABLE,
 }
 
@@ -88,29 +92,31 @@ def registrar_error_handlers(app: FastAPI) -> None:
             # O gatilho do banco é a última linha da trava de 24h (RF02): mesma
             # resposta da validação da API, para o PWA tratar igual.
             return _corpo(
-                status.HTTP_422_UNPROCESSABLE_ENTITY,
+                _HTTP_422,
                 "AfericaoForaDaJanela",
                 "Coleta recusada pelo banco: horário retroativo a mais de 24 horas ou no futuro.",
             )
         if sqlstate == _SQLSTATE_CHECK:
             return _corpo(
-                status.HTTP_422_UNPROCESSABLE_ENTITY,
+                _HTTP_422,
                 "RegraDeNegocioViolada",
                 "Algum valor está fora da faixa permitida.",
             )
         if sqlstate == _SQLSTATE_UNIQUE:
             return _corpo(
-                status.HTTP_409_CONFLICT, "EntidadeDuplicada", "Já existe um registro com esses dados."
+                status.HTTP_409_CONFLICT,
+                "EntidadeDuplicada",
+                "Já existe um registro com esses dados.",
             )
         if sqlstate == _SQLSTATE_CHAVE_ESTRANGEIRA:
             return _corpo(
-                status.HTTP_422_UNPROCESSABLE_ENTITY,
+                _HTTP_422,
                 "RegraDeNegocioViolada",
                 "O registro relacionado não existe ou ainda está em uso.",
             )
-        if isinstance(exc, (OperationalError, InterfaceError)) or (
-            sqlstate or ""
-        ).startswith(_PREFIXO_FALHA_DE_CONEXAO):
+        if isinstance(exc, (OperationalError, InterfaceError)) or (sqlstate or "").startswith(
+            _PREFIXO_FALHA_DE_CONEXAO
+        ):
             logger.error("Banco indisponível em %s: %s", requisicao.url.path, texto)
             return _corpo(
                 status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -120,7 +126,9 @@ def registrar_error_handlers(app: FastAPI) -> None:
 
         logger.exception("Erro de banco não previsto em %s", requisicao.url.path)
         return _corpo(
-            status.HTTP_500_INTERNAL_SERVER_ERROR, "ErroInterno", "Erro interno ao acessar os dados."
+            status.HTTP_500_INTERNAL_SERVER_ERROR,
+            "ErroInterno",
+            "Erro interno ao acessar os dados.",
         )
 
     @app.exception_handler(Exception)

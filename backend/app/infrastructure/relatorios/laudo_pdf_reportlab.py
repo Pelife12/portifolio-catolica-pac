@@ -64,16 +64,50 @@ _ROTULO_STATUS_LEIRA = {
 }
 
 _ESTILOS = {
-    "titulo": ParagraphStyle("titulo", fontName="Helvetica-Bold", fontSize=15, leading=19, textColor=TINTA),
-    "subtitulo": ParagraphStyle("subtitulo", fontName="Helvetica", fontSize=8.5, leading=11, textColor=TINTA_SECUNDARIA),
-    "numero": ParagraphStyle("numero", fontName="Helvetica-Bold", fontSize=10, leading=13, textColor=TINTA, alignment=TA_RIGHT),
-    "emissao": ParagraphStyle("emissao", fontName="Helvetica", fontSize=8.5, leading=11, textColor=TINTA_SECUNDARIA, alignment=TA_RIGHT),
-    "rotulo": ParagraphStyle("rotulo", fontName="Helvetica", fontSize=7.5, leading=9, textColor=TINTA_SECUNDARIA),
-    "valor": ParagraphStyle("valor", fontName="Helvetica-Bold", fontSize=11, leading=14, textColor=TINTA),
-    "secao": ParagraphStyle("secao", fontName="Helvetica-Bold", fontSize=8, leading=10, textColor=TINTA_SECUNDARIA, spaceBefore=10, spaceAfter=4),
+    "titulo": ParagraphStyle(
+        "titulo", fontName="Helvetica-Bold", fontSize=15, leading=19, textColor=TINTA
+    ),
+    "subtitulo": ParagraphStyle(
+        "subtitulo", fontName="Helvetica", fontSize=8.5, leading=11, textColor=TINTA_SECUNDARIA
+    ),
+    "numero": ParagraphStyle(
+        "numero",
+        fontName="Helvetica-Bold",
+        fontSize=10,
+        leading=13,
+        textColor=TINTA,
+        alignment=TA_RIGHT,
+    ),
+    "emissao": ParagraphStyle(
+        "emissao",
+        fontName="Helvetica",
+        fontSize=8.5,
+        leading=11,
+        textColor=TINTA_SECUNDARIA,
+        alignment=TA_RIGHT,
+    ),
+    "rotulo": ParagraphStyle(
+        "rotulo", fontName="Helvetica", fontSize=7.5, leading=9, textColor=TINTA_SECUNDARIA
+    ),
+    "valor": ParagraphStyle(
+        "valor", fontName="Helvetica-Bold", fontSize=11, leading=14, textColor=TINTA
+    ),
+    "secao": ParagraphStyle(
+        "secao",
+        fontName="Helvetica-Bold",
+        fontSize=8,
+        leading=10,
+        textColor=TINTA_SECUNDARIA,
+        spaceBefore=10,
+        spaceAfter=4,
+    ),
     "corpo": ParagraphStyle("corpo", fontName="Helvetica", fontSize=9, leading=12, textColor=TINTA),
-    "nota": ParagraphStyle("nota", fontName="Helvetica", fontSize=8, leading=10.5, textColor=TINTA_SECUNDARIA),
-    "celula": ParagraphStyle("celula", fontName="Helvetica", fontSize=8, leading=10, textColor=TINTA),
+    "nota": ParagraphStyle(
+        "nota", fontName="Helvetica", fontSize=8, leading=10.5, textColor=TINTA_SECUNDARIA
+    ),
+    "celula": ParagraphStyle(
+        "celula", fontName="Helvetica", fontSize=8, leading=10, textColor=TINTA
+    ),
 }
 
 
@@ -173,7 +207,10 @@ class GeradorDeLaudoReportLab(GeradorDeLaudo):
 
     def _resumo(self, dados: DadosDoLaudo, largura: float) -> Table:
         def campo(rotulo: str, valor: str) -> list[Paragraph]:
-            return [Paragraph(rotulo.upper(), _ESTILOS["rotulo"]), Paragraph(valor, _ESTILOS["valor"])]
+            return [
+                Paragraph(rotulo.upper(), _ESTILOS["rotulo"]),
+                Paragraph(valor, _ESTILOS["valor"]),
+            ]
 
         usina = dados.usina if not dados.usina_cnpj else f"{dados.usina} · CNPJ {dados.usina_cnpj}"
         linhas = [
@@ -184,7 +221,10 @@ class GeradorDeLaudoReportLab(GeradorDeLaudo):
                 campo("Massa do lote", _numero(dados.massa_total_kg, 0, " kg")),
             ],
             [
-                campo("Situação da leira", _ROTULO_STATUS_LEIRA.get(dados.status_da_leira, dados.status_da_leira)),
+                campo(
+                    "Situação da leira",
+                    _ROTULO_STATUS_LEIRA.get(dados.status_da_leira, dados.status_da_leira),
+                ),
                 campo("C/N inicial", _numero(dados.relacao_cn_inicial, 1)),
                 campo("Umidade inicial", _numero(dados.umidade_inicial_percentual, 1, "%")),
                 campo("Pico registrado", _numero(dados.conclusao.pico_celsius, 1, " °C")),
@@ -230,7 +270,9 @@ class GeradorDeLaudoReportLab(GeradorDeLaudo):
         )
         return faixa
 
-    def _tabela(self, cabecalho: list[str], linhas: list[list[str]], larguras: list[float]) -> Table:
+    def _tabela(
+        self, cabecalho: list[str], linhas: list[list[str]], larguras: list[float]
+    ) -> Table:
         corpo = [[Paragraph(texto.upper(), _ESTILOS["rotulo"]) for texto in cabecalho]]
         corpo += [[Paragraph(celula, _ESTILOS["celula"]) for celula in linha] for linha in linhas]
         # repeatRows: o cabeçalho reaparece se a tabela quebrar de página.
@@ -263,7 +305,10 @@ class GeradorDeLaudoReportLab(GeradorDeLaudo):
             f"HISTÓRICO DE AFERIÇÕES · {len(dados.afericoes)} REGISTROS", _ESTILOS["secao"]
         )
         if not dados.afericoes:
-            return [titulo, Paragraph("Nenhuma aferição registrada para esta leira.", _ESTILOS["nota"])]
+            return [
+                titulo,
+                Paragraph("Nenhuma aferição registrada para esta leira.", _ESTILOS["nota"]),
+            ]
         linhas = [
             [
                 _data_hora(a.registrado_em),

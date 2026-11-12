@@ -38,7 +38,9 @@ async def test_gatilho_da_trava_de_24h_vira_422_igual_a_validacao_da_api():
         IntegrityError(
             "INSERT INTO afericoes ...",
             {},
-            ErroOriginal("Afericao com data retroativa a mais de 24 horas nao e permitida", "23514"),
+            ErroOriginal(
+                "Afericao com data retroativa a mais de 24 horas nao e permitida", "23514"
+            ),
         )
     )
 

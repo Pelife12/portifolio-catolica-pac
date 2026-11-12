@@ -9,16 +9,16 @@ composição (traço), aferições, alertas e a trilha de auditoria, além dos t
 ENUM de domínio.
 """
 
-from typing import Sequence, Union
+from collections.abc import Sequence
 
 import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql
 
 revision: str = "0001_criacao_inicial"
-down_revision: Union[str, None] = None
-branch_labels: Union[str, Sequence[str], None] = None
-depends_on: Union[str, Sequence[str], None] = None
+down_revision: str | None = None
+branch_labels: str | Sequence[str] | None = None
+depends_on: str | Sequence[str] | None = None
 
 
 # Tipos ENUM nativos do PostgreSQL. create_type=False: criamos/removemos

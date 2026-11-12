@@ -12,14 +12,14 @@ RNF01: torna latitude e longitude obrigatórias (NOT NULL), pois toda aferição
 deve comprovar a geolocalização para a trilha de auditoria.
 """
 
-from typing import Sequence, Union
+from collections.abc import Sequence
 
 from alembic import op
 
 revision: str = "0002_afericao_trava_temporal"
-down_revision: Union[str, None] = "0001_criacao_inicial"
-branch_labels: Union[str, Sequence[str], None] = None
-depends_on: Union[str, Sequence[str], None] = None
+down_revision: str | None = "0001_criacao_inicial"
+branch_labels: str | Sequence[str] | None = None
+depends_on: str | Sequence[str] | None = None
 
 
 _FUNCAO = """
