@@ -61,8 +61,8 @@ NOME_DA_USINA = "Usina Vale Verde (demonstração)"
 
 # Credenciais de teste da demonstração local — nunca usar em produção.
 USUARIOS_DEMO = [
-    ("Gestora Demo", "gestor@demo.aferra.local", "demo-gestor-2026", PapelUsuario.GESTOR),
-    ("Operador Demo", "operador@demo.aferra.local", "demo-operador-2026", PapelUsuario.OPERADOR),
+    ("Gestora Demo", "gestor@demo.example.com", "demo-gestor-2026", PapelUsuario.GESTOR),
+    ("Operador Demo", "operador@demo.example.com", "demo-operador-2026", PapelUsuario.OPERADOR),
 ]
 
 # Pátio da usina fictícia (região de Jaraguá do Sul/SC).
@@ -75,8 +75,18 @@ LEIRAS_DEMO = [
         "LR-101",
         12,
         StatusLeira.ATIVA,
-        [(6, "38.5"), (18, "46"), (30, "52.5"), (40, "57.5"), (64, "64.2"),
-         (88, "62"), (136, "60.5"), (184, "58"), (232, "56.5"), (280, "54")],
+        [
+            (6, "38.5"),
+            (18, "46"),
+            (30, "52.5"),
+            (40, "57.5"),
+            (64, "64.2"),
+            (88, "62"),
+            (136, "60.5"),
+            (184, "58"),
+            (232, "56.5"),
+            (280, "54"),
+        ],
     ),
     (
         "LR-102",
@@ -87,8 +97,14 @@ LEIRAS_DEMO = [
     ("LR-103", 1, StatusLeira.ATIVA, [(3, "34"), (12, "41.5"), (20, "47")]),
 ]
 
-# Mistura usada nas três leiras (nome do resíduo do catálogo, massa em kg).
-MISTURA = [("Esterco bovino", "620"), ("Restos de hortaliças", "180"), ("Serragem", "440")]
+# Mistura usada nas três leiras (nome do resíduo do catálogo, massa em kg),
+# balanceada para cair na faixa ideal do RF01: C/N ≈ 30 e umidade ≈ 53%.
+MISTURA = [
+    ("Esterco bovino", "650"),
+    ("Cama de frango", "200"),
+    ("Serragem", "250"),
+    ("Folhas secas", "100"),
+]
 
 
 async def semear() -> None:
@@ -201,7 +217,7 @@ async def semear() -> None:
 
     print(f"Usina de demonstração criada com {len(leiras)} leiras e {total_de_alertas} alertas.")
     print("Acessos de demonstração (somente ambiente local):")
-    for nome, email, senha, papel in USUARIOS_DEMO:
+    for _nome, email, senha, papel in USUARIOS_DEMO:
         print(f"  {papel.value:<9} {email}  senha: {senha}")
 
 
