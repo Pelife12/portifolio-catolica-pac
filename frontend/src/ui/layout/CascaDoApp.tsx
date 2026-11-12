@@ -14,6 +14,7 @@ import { ROTULO_PAPEL } from '@/dominio/rotulos'
 import { AlternadorDeTema } from '@/ui/componentes/AlternadorDeTema'
 import { AvisoDeNovaVersao } from '@/ui/componentes/AvisoDeNovaVersao'
 import { Icone, type NomeDoIcone } from '@/ui/componentes/Icone'
+import { Emblema } from '@/ui/componentes/Marca'
 import { usarStatusDeRede } from '@/ui/hooks/usar-status-de-rede'
 import { CAMINHOS } from '@/ui/rotas/caminhos'
 
@@ -51,21 +52,46 @@ export function CascaDoApp() {
     <div className="casca">
       <header className="casca__topo">
         <div className="casca__identidade">
-          <div className="casca__marca" aria-hidden="true">
-            A
-          </div>
+          <Emblema className="casca__emblema" />
           <div className="casca__titulo">
-            <h1>Aferra</h1>
+            <h1>SERCO</h1>
             <p className="casca__subtitulo">
               {usuario ? `${usuario.nome} · ${ROTULO_PAPEL[usuario.papel]}` : 'Carregando sessão…'}
             </p>
           </div>
         </div>
+
+        {/* Mesma navegação: no celular é fixada no rodapé (CSS), no desktop fica na linha do topo. */}
+        <nav className="casca__navegacao" aria-label="Seções do aplicativo">
+          {ABAS.map((aba) => (
+            <NavLink
+              key={aba.para}
+              to={aba.para}
+              className="casca__aba"
+              // A aba de leiras segue ativa nas telas filhas (histórico, coleta).
+              aria-current={pathname.startsWith(aba.para) ? 'page' : undefined}
+            >
+              <span style={{ position: 'relative' }}>
+                <Icone nome={aba.icone} tamanho={20} />
+                {(marcadores[aba.para] ?? 0) > 0 ? (
+                  <span
+                    className={`casca__aba__marcador${
+                      aba.para === CAMINHOS.fila ? ' casca__aba__marcador--atencao' : ''
+                    }`}
+                  >
+                    {marcadores[aba.para]}
+                  </span>
+                ) : null}
+              </span>
+              {aba.texto}
+            </NavLink>
+          ))}
+        </nav>
+
         <AlternadorDeTema />
         <button
           type="button"
-          className="botao botao--secundario"
-          style={{ width: 44, minHeight: 44, padding: 0, borderRadius: 'var(--raio-interno)' }}
+          className="botao botao--secundario botao--icone"
           onClick={sair}
           aria-label="Sair da conta"
           title="Sair"
@@ -82,32 +108,6 @@ export function CascaDoApp() {
           Sem conexão · as coletas ficam salvas no aparelho
         </p>
       ) : null}
-
-      <nav className="casca__navegacao" aria-label="Seções do aplicativo">
-        {ABAS.map((aba) => (
-          <NavLink
-            key={aba.para}
-            to={aba.para}
-            className="casca__aba"
-            // A aba de leiras segue ativa nas telas filhas (histórico, coleta).
-            aria-current={pathname.startsWith(aba.para) ? 'page' : undefined}
-          >
-            <span style={{ position: 'relative' }}>
-              <Icone nome={aba.icone} tamanho={20} />
-              {(marcadores[aba.para] ?? 0) > 0 ? (
-                <span
-                  className={`casca__aba__marcador${
-                    aba.para === CAMINHOS.fila ? ' casca__aba__marcador--atencao' : ''
-                  }`}
-                >
-                  {marcadores[aba.para]}
-                </span>
-              ) : null}
-            </span>
-            {aba.texto}
-          </NavLink>
-        ))}
-      </nav>
 
       <main className="casca__conteudo">
         <Outlet />

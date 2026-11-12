@@ -33,20 +33,6 @@
   flex: 1;
 }
 
-.casca__marca {
-  width: 40px;
-  height: 40px;
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--raio-interno);
-  background: var(--acento);
-  color: var(--acento-fg);
-  font-size: 20px;
-  font-weight: 700;
-}
-
 .casca__titulo {
   min-width: 0;
 }
@@ -72,12 +58,19 @@
   width: 100%;
   max-width: 720px;
   margin: 0 auto;
-  padding: var(--esp-4) var(--esp-4) var(--esp-6);
+  /* Folga inferior: a navegação fixa (72px + área segura) não cobre o último item. */
+  padding: var(--esp-4) var(--esp-4) calc(96px + env(safe-area-inset-bottom));
 }
 
+/* No celular a navegação fica fixa no rodapé, ao alcance do polegar. Ela mora
+ * dentro do cabeçalho no HTML (para no desktop ocupar a mesma linha), por isso
+ * é "fixed" e não "sticky": sticky no topo do documento não chega ao rodapé. */
 .casca__navegacao {
-  position: sticky;
+  position: fixed;
+  left: 0;
+  right: 0;
   bottom: 0;
+  z-index: 10;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
@@ -98,10 +91,8 @@
   border-radius: var(--raio-interno);
   background: transparent;
   color: var(--fg2);
-  font-family: var(--fonte-mono);
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 500;
   cursor: pointer;
 }
 
@@ -160,21 +151,33 @@
     padding: var(--esp-4) var(--esp-6);
   }
 
+  .casca__topo {
+    gap: var(--esp-4);
+    min-height: 72px;
+    padding-top: var(--esp-3);
+    padding-bottom: var(--esp-3);
+  }
+
+  .casca__identidade {
+    flex: none;
+    padding-right: var(--esp-4);
+    border-right: 1px solid var(--linha);
+  }
+
   .casca__conteudo {
-    max-width: 1100px;
+    max-width: 1120px;
     padding: var(--esp-6);
   }
 
-  /* No desktop a navegação volta para o topo, junto do cabeçalho. */
+  /* No desktop a navegação entra na linha do cabeçalho: uma faixa só. */
   .casca__navegacao {
     position: static;
-    grid-auto-columns: auto;
-    justify-content: start;
-    gap: var(--esp-2);
-    padding: var(--esp-2) var(--esp-6);
+    flex: 1;
+    display: flex;
+    gap: var(--esp-1);
+    padding: 0;
     border-top: none;
-    border-bottom: 1px solid var(--linha);
-    background: var(--casca);
+    background: transparent;
   }
 
   .casca__aba {
@@ -182,6 +185,16 @@
     gap: var(--esp-2);
     min-height: 44px;
     padding: 0 var(--esp-4);
+    font-size: 14px;
+  }
+
+  .casca__aba:hover:not([aria-current='page']) {
+    color: var(--fg);
+    background: var(--fundo);
+  }
+
+  .casca__aba__marcador {
+    transform: translate(10px, -10px);
   }
 }
 
@@ -199,4 +212,34 @@
 
 .casca__aba__marcador--atencao {
   background: var(--atencao);
+}
+
+/* ---------- Marca ---------- */
+
+/* Emblema circular no cabeçalho, ao lado do nome escrito. */
+.casca__emblema {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  object-fit: contain;
+}
+
+/* Login: logo completo à esquerda e o botão de tema no canto, sem disputar espaço. */
+.login__topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--esp-3);
+}
+
+.login__logo {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  min-width: 0;
+}
+
+.login__titulo {
+  margin-top: var(--esp-2);
+  font-size: 20px;
 }

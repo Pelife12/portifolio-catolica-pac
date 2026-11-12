@@ -9,7 +9,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 
 export type Tema = 'claro' | 'escuro'
 
-const CHAVE = 'aferra.tema'
+const CHAVE = 'serco.tema'
 
 interface ContextoDeTema {
   tema: Tema

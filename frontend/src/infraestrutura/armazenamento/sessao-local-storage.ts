@@ -11,7 +11,7 @@ import type {
   SessaoPersistida,
 } from '@/aplicacao/portas/armazenamento-de-sessao'
 
-const CHAVE = 'aferra.sessao'
+const CHAVE = 'serco.sessao'
 
 export class SessaoLocalStorage implements ArmazenamentoDeSessao {
   ler(): SessaoPersistida | null {

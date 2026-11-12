@@ -15,7 +15,7 @@ export function AvisoDeNovaVersao() {
 
   return (
     <div className="faixa-versao" role="status">
-      <span>Nova versão do Aferra disponível.</span>
+      <span>Nova versão do SERCO disponível.</span>
       <button type="button" className="botao botao--texto" onClick={() => ativarNovaVersao(registro)}>
         Atualizar
       </button>

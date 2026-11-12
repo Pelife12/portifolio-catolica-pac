@@ -137,7 +137,7 @@ class GeradorDeLaudoReportLab(GeradorDeLaudo):
             topMargin=16 * mm,
             bottomMargin=18 * mm,
             title=f"Laudo de rastreabilidade {dados.numero}",
-            author="Aferra · Sistema de rastreabilidade de compostagem",
+            author="SERCO · Sistema Especialista para Rastreabilidade de Compostagem Orgânica",
             subject=f"Leira {dados.leira_codigo}",
         )
         largura = documento.width
@@ -146,7 +146,7 @@ class GeradorDeLaudoReportLab(GeradorDeLaudo):
             canvas.saveState()
             canvas.setFont("Helvetica", 7.5)
             canvas.setFillColor(TINTA_SECUNDARIA)
-            canvas.drawString(18 * mm, 10 * mm, f"Laudo Nº {dados.numero}")
+            canvas.drawString(18 * mm, 10 * mm, f"SERCO · Laudo Nº {dados.numero}")
             canvas.drawRightString(A4[0] - 18 * mm, 10 * mm, f"Página {doc.page}")
             canvas.restoreState()
 
@@ -168,7 +168,7 @@ class GeradorDeLaudoReportLab(GeradorDeLaudo):
     # ------------------------------------------------------------------
     def _cabecalho(self, dados: DadosDoLaudo, largura: float) -> Table:
         marca = Table(
-            [[Paragraph('<font color="white"><b>A</b></font>', _ESTILOS["valor"])]],
+            [[Paragraph('<font color="white"><b>S</b></font>', _ESTILOS["valor"])]],
             colWidths=[11 * mm],
             rowHeights=[11 * mm],
         )

@@ -1,5 +1,5 @@
 /*
- * Service Worker do Aferra.
+ * Service Worker do SERCO.
  *
  * Escrito à mão, sem Workbox: as estratégias são poucas e precisam ser lidas e
  * defendidas na banca. Três responsabilidades:
@@ -17,11 +17,12 @@
  * src/infraestrutura/armazenamento/banco-local.ts — os dois mudam juntos.
  */
 
-const VERSAO = 'v1'
-const CACHE_SHELL = `aferra-shell-${VERSAO}`
-const CACHE_ASSETS = `aferra-assets-${VERSAO}`
-const CACHE_API = `aferra-api-${VERSAO}`
-const CACHE_FONTES = `aferra-fontes-${VERSAO}`
+// Mudar a versão renova os caches (shell, ícones) em quem já instalou o app.
+const VERSAO = 'v2'
+const CACHE_SHELL = `serco-shell-${VERSAO}`
+const CACHE_ASSETS = `serco-assets-${VERSAO}`
+const CACHE_API = `serco-api-${VERSAO}`
+const CACHE_FONTES = `serco-fontes-${VERSAO}`
 const CACHES_ATUAIS = [CACHE_SHELL, CACHE_ASSETS, CACHE_API, CACHE_FONTES]
 
 const SHELL = [
@@ -50,7 +51,7 @@ self.addEventListener('activate', (evento) => {
       const nomes = await caches.keys()
       await Promise.all(
         nomes
-          .filter((nome) => nome.startsWith('aferra-') && !CACHES_ATUAIS.includes(nome))
+          .filter((nome) => nome.startsWith('serco-') && !CACHES_ATUAIS.includes(nome))
           .map((nome) => caches.delete(nome)),
       )
       await self.clients.claim()
@@ -129,7 +130,7 @@ async function redePrimeiro(request, nomeDoCache) {
     if (emCache) {
       // Marca a resposta como vinda do cache para a tela poder avisar o operador.
       const cabecalhos = new Headers(emCache.headers)
-      cabecalhos.set('X-Aferra-Offline', '1')
+      cabecalhos.set('X-Serco-Offline', '1')
       return new Response(await emCache.blob(), {
         status: emCache.status,
         statusText: emCache.statusText,
@@ -171,7 +172,7 @@ async function sincronizar() {
   await esvaziarFila()
 }
 
-const BANCO = 'aferra'
+const BANCO = 'serco'
 const VERSAO_DO_BANCO = 1
 const STORE_FILA = 'fila_afericoes'
 const STORE_CREDENCIAL = 'credencial'

@@ -9,8 +9,7 @@ export function AlternadorDeTema() {
   return (
     <button
       type="button"
-      className="botao botao--secundario"
-      style={{ width: 44, minHeight: 44, padding: 0, borderRadius: 'var(--raio-interno)' }}
+      className="botao botao--secundario botao--icone"
       onClick={alternar}
       aria-label={`Mudar para o tema ${proximo}`}
       title={`Tema ${proximo}`}

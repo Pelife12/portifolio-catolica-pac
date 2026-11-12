@@ -1,11 +1,11 @@
 /**
- * Acesso ao IndexedDB do Aferra.
+ * Acesso ao IndexedDB do SERCO.
  *
  * O mesmo banco é aberto pelo Service Worker (public/sw.js) para esvaziar a
  * fila com o app fechado: nome, versão e stores precisam mudar nos dois lugares.
  */
 
-export const BANCO = 'aferra'
+export const BANCO = 'serco'
 export const VERSAO_DO_BANCO = 1
 export const STORE_FILA = 'fila_afericoes'
 export const STORE_CREDENCIAL = 'credencial'

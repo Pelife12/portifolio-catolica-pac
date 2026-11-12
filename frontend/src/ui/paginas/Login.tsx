@@ -10,6 +10,7 @@ import { CampoDeTexto } from '@/ui/componentes/CampoDeTexto'
 import { Cartao } from '@/ui/componentes/Cartao'
 import { FaixaDeErro } from '@/ui/componentes/FaixaDeErro'
 import { AlternadorDeTema } from '@/ui/componentes/AlternadorDeTema'
+import { LogoCompleto } from '@/ui/componentes/Marca'
 import { CAMINHOS } from '@/ui/rotas/caminhos'
 
 export function Login() {
@@ -28,18 +29,12 @@ export function Login() {
   return (
     <div className="casca-auth">
       <div className="casca-auth__caixa pilha">
-        <div className="linha linha--entre">
-          <div className="linha">
-            <div className="casca__marca" aria-hidden="true">
-              A
-            </div>
-            <div>
-              <h1>Entrar no pátio</h1>
-              <p className="casca__subtitulo">Rastreabilidade de compostagem</p>
-            </div>
-          </div>
+        {/* O logo já traz nome e subtítulo do sistema; o título fica só com a ação. */}
+        <div className="login__topo">
+          <LogoCompleto className="login__logo" />
           <AlternadorDeTema />
         </div>
+        <h1 className="login__titulo">Entrar no pátio</h1>
 
         <Cartao>
           <form

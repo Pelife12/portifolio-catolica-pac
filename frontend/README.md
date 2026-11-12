@@ -1,4 +1,4 @@
-# Frontend — PWA de campo (Aferra)
+# Frontend — PWA de campo (SERCO)
 
 Aplicação React que o operador usa no pátio para registrar aferições e o gestor
 usa para acompanhar as leiras. Consome a API FastAPI deste mesmo repositório.

@@ -1,6 +1,6 @@
 {
-  "name": "Aferra · Rastreabilidade de compostagem",
-  "short_name": "Aferra",
+  "name": "SERCO · Sistema Especialista para Rastreabilidade de Compostagem Orgânica",
+  "short_name": "SERCO",
   "description": "Coleta de aferições e rastreabilidade de leiras de compostagem, mesmo sem rede no pátio.",
   "lang": "pt-BR",
   "start_url": "/leiras",
