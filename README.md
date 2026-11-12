@@ -89,6 +89,20 @@ docker compose up --build                       # PostgreSQL + API em http://loc
 cd frontend && npm install && npm run dev        # PWA em http://localhost:5173
 ```
 
+### Atalhos (Windows)
+
+Na raiz do projeto, no terminal do VS Code, com o Docker Desktop aberto:
+
+| Comando | O que faz |
+| --- | --- |
+| `.\serco subir` | Cria e sobe banco, API e PWA, e carrega os dados de demonstração |
+| `.\serco atualizar` | Reconstrói API e PWA com o código atual e recria os containers (o banco fica intacto) |
+| `.\serco banco` | Aplica migrations pendentes e garante os dados de demonstração |
+| `.\serco zerar-banco` | Apaga o banco e recria com dados novos (pede confirmação) |
+| `.\serco parar` | Para tudo, mantendo os dados |
+| `.\serco status` | Mostra os containers e os endereços |
+| `.\serco logs` | Acompanha o log da API |
+
 ### Homologação
 
 Build de produção do PWA (Service Worker ativo) servido por nginx, API sem reload e segredo do JWT obrigatório:

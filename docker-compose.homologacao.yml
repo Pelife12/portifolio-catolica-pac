@@ -9,7 +9,7 @@
 #   JWT_SEGREDO=$(openssl rand -hex 32) docker compose -f docker-compose.homologacao.yml up --build -d
 #   PWA em http://localhost:8080 · API em http://localhost:8000/docs
 
-name: aferra-homologacao
+name: serco-homologacao
 
 services:
   db:
@@ -20,6 +20,9 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-compostagem}
       POSTGRES_DB: ${POSTGRES_DB:-compostagem}
       TZ: America/Sao_Paulo
+    # Exposto para inspeção com cliente SQL (DBeaver, psql) a partir da máquina local.
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_homologacao:/var/lib/postgresql/data
     healthcheck:
