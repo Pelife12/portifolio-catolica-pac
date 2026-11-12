@@ -13,10 +13,10 @@ from app.application.services.laudo_service import (
     LaudoService,
     calcular_hash_de_integridade,
 )
-from app.domain.exceptions import RecursoNaoEncontrado
+from app.domain.exceptions import AcessoNegado, RecursoNaoEncontrado
 from app.domain.services.conclusao_do_ciclo import SituacaoDoCiclo
 from app.domain.services.motor_de_alertas import ParametrosDoMotor
-from app.infrastructure.database.models.enums import AcaoAuditoria, StatusLeira
+from app.infrastructure.database.models.enums import AcaoAuditoria, PapelUsuario, StatusLeira
 
 MONTAGEM = datetime.now(UTC) - timedelta(days=10)
 OPERADOR_ID = uuid.uuid4()
@@ -111,7 +111,7 @@ async def test_emite_laudo_conforme_com_historico_em_ordem_de_coleta():
     historico = [afericao(60, "64.2"), afericao(12, "42"), afericao(40, "57.5")]
     servico, gerador, _ = montar(leira, historico)
 
-    laudo = await servico.emitir(leira.id, uuid.uuid4(), "Gestor da usina")
+    laudo = await servico.emitir(leira.id, uuid.uuid4(), "Gestor da usina", PapelUsuario.GESTOR)
 
     assert laudo.conteudo == b"%PDF-falso"
     assert laudo.nome_do_arquivo.startswith("laudo-LR-014-")
@@ -131,7 +131,7 @@ async def test_registra_a_emissao_na_trilha_de_auditoria():
     servico, _, auditoria = montar(leira, [afericao(40, "57")])
     emissor = uuid.uuid4()
 
-    laudo = await servico.emitir(leira.id, emissor, "Gestor")
+    laudo = await servico.emitir(leira.id, emissor, "Gestor", PapelUsuario.ADMINISTRADOR)
 
     (registro,) = auditoria.registros
     assert registro.acao is AcaoAuditoria.EXPORTAR_LAUDO
@@ -145,7 +145,7 @@ async def test_leira_inexistente():
     servico, _, auditoria = montar(None, [])
 
     with pytest.raises(RecursoNaoEncontrado):
-        await servico.emitir(uuid.uuid4(), uuid.uuid4(), "Gestor")
+        await servico.emitir(uuid.uuid4(), uuid.uuid4(), "Gestor", PapelUsuario.GESTOR)
     assert auditoria.registros == []
 
 
@@ -158,3 +158,14 @@ def test_hash_e_reproduzivel_e_sensivel_a_qualquer_alteracao():
 
     adulterada = SimpleNamespace(**{**vars(historico[1]), "temperatura_celsius": Decimal("55.5")})
     assert calcular_hash_de_integridade(leira, [historico[0], adulterada]) != original
+
+
+async def test_operador_nao_emite_laudo():
+    leira = nova_leira()
+    servico, gerador, auditoria = montar(leira, [afericao(40, "57")])
+
+    with pytest.raises(AcessoNegado):
+        await servico.emitir(leira.id, uuid.uuid4(), "Operador", PapelUsuario.OPERADOR)
+    # Recusado antes de consultar ou gerar qualquer coisa.
+    assert gerador.recebido is None
+    assert auditoria.registros == []

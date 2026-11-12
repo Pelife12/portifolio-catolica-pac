@@ -109,3 +109,15 @@ def test_sem_leituras_e_prazo_vencido_alerta_falta_de_termofilia():
         MONTAGEM, [], MONTAGEM + timedelta(hours=100), PARAMS
     )
     assert TipoAnomalia.NAO_ATINGIU_TERMOFILICA in _tipos(anomalias)
+
+
+def test_mensagens_usam_numeros_no_formato_brasileiro():
+    montagem = datetime(2026, 11, 1, 9, 0, tzinfo=UTC)
+    leituras = [
+        LeituraDeTemperatura(uuid.uuid4(), montagem + timedelta(hours=30), Decimal("62.5")),
+        LeituraDeTemperatura(uuid.uuid4(), montagem + timedelta(hours=54), Decimal("50.0")),
+    ]
+
+    (queda,) = avaliar_leira(montagem, leituras, agora=montagem + timedelta(hours=60))
+
+    assert "de 62,5 °C para 50 °C (−12,5 °C)" in queda.mensagem

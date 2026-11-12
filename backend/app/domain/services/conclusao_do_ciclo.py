@@ -18,6 +18,7 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 from enum import Enum
 
+from app.domain.services.formatacao import numero_br
 from app.domain.services.motor_de_alertas import (
     LeituraDeTemperatura,
     ParametrosDoMotor,
@@ -78,15 +79,16 @@ def concluir_ciclo(
 
     if atingiu is not None:
         situacao = SituacaoDoCiclo.CONFORME
+        temperatura = numero_br(atingiu.temperatura_celsius)
         justificativa = (
-            f"Atingiu {atingiu.temperatura_celsius} °C {horas_ate} h após a montagem, "
+            f"Atingiu {temperatura} °C {numero_br(horas_ate)} h após a montagem, "
             f"dentro do prazo de {p.prazo_termofilico_horas} h para a fase termofílica "
-            f"(mínimo de {p.temperatura_minima} °C)."
+            f"(mínimo de {numero_br(p.temperatura_minima)} °C)."
         )
     elif agora >= fim_do_prazo:
         situacao = SituacaoDoCiclo.NAO_CONFORME
         justificativa = (
-            f"Nenhuma leitura atingiu {p.temperatura_minima} °C nas primeiras "
+            f"Nenhuma leitura atingiu {numero_br(p.temperatura_minima)} °C nas primeiras "
             f"{p.prazo_termofilico_horas} h após a montagem: a higienização "
             "termofílica não foi comprovada."
         )
@@ -94,7 +96,7 @@ def concluir_ciclo(
         situacao = SituacaoDoCiclo.EM_ANDAMENTO
         justificativa = (
             f"O prazo de {p.prazo_termofilico_horas} h ainda não terminou e nenhuma leitura "
-            f"atingiu {p.temperatura_minima} °C até o momento da emissão."
+            f"atingiu {numero_br(p.temperatura_minima)} °C até o momento da emissão."
         )
 
     return ConclusaoDoCiclo(
@@ -107,3 +109,4 @@ def concluir_ciclo(
         horas_ate_termofilica=horas_ate,
         quedas_bruscas=quedas,
     )
+

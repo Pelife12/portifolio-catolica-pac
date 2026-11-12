@@ -31,14 +31,16 @@ from app.application.ports.repositorios import (
     UsinaRepository,
     UsuarioRepository,
 )
-from app.domain.exceptions import RecursoNaoEncontrado
+from app.domain.exceptions import AcessoNegado, RecursoNaoEncontrado
 from app.domain.services.conclusao_do_ciclo import concluir_ciclo
 from app.domain.services.motor_de_alertas import LeituraDeTemperatura, ParametrosDoMotor
 from app.infrastructure.database.models.audit_log import AuditLog
-from app.infrastructure.database.models.enums import AcaoAuditoria
+from app.infrastructure.database.models.enums import AcaoAuditoria, PapelUsuario
 
 # Teto defensivo do histórico de uma leira no laudo (um ciclo tem dezenas de leituras).
 _LIMITE_HISTORICO = 5000
+
+PAPEIS_QUE_EMITEM_LAUDO = frozenset({PapelUsuario.GESTOR, PapelUsuario.ADMINISTRADOR})
 
 
 class LaudoService:
@@ -67,8 +69,17 @@ class LaudoService:
         self._parametros = parametros
 
     async def emitir(
-        self, leira_id: UUID, emitido_por_id: UUID, emitido_por_nome: str
+        self,
+        leira_id: UUID,
+        emitido_por_id: UUID,
+        emitido_por_nome: str,
+        papel_do_emissor: PapelUsuario,
     ) -> LaudoEmitido:
+        # O laudo é assinado como "responsável técnico": quem emite é a gestão,
+        # não o operador de campo, que só coleta.
+        if papel_do_emissor not in PAPEIS_QUE_EMITEM_LAUDO:
+            raise AcessoNegado("Somente gestor ou administrador pode emitir o laudo.")
+
         leira = await self._leira_repo.obter_por_id(leira_id)
         if leira is None:
             raise RecursoNaoEncontrado("Leira não encontrada.")

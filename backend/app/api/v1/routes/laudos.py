@@ -19,7 +19,9 @@ async def emitir_laudo(
     leira_id: UUID, servico: LaudoServiceDep, usuario_atual: UsuarioAtualDep
 ) -> Response:
     # O emissor vem do token e fica registrado no laudo e no audit_log (RNF01).
-    laudo = await servico.emitir(leira_id, usuario_atual.id, usuario_atual.nome)
+    laudo = await servico.emitir(
+        leira_id, usuario_atual.id, usuario_atual.nome, usuario_atual.papel
+    )
     return Response(
         content=laudo.conteudo,
         media_type="application/pdf",

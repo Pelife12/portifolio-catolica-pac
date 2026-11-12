@@ -19,7 +19,10 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from decimal import Decimal
 from enum import Enum
+from itertools import pairwise
 from uuid import UUID
+
+from app.domain.services.formatacao import numero_br
 
 
 class TipoAnomalia(str, Enum):
@@ -95,8 +98,8 @@ def _avaliar_fase_termofilica(
             tipo=TipoAnomalia.NAO_ATINGIU_TERMOFILICA,
             severidade=NivelSeveridade.CRITICO,
             mensagem=(
-                f"A leira não atingiu {p.temperatura_minima} °C nas primeiras "
-                f"{p.prazo_termofilico_horas}h após a montagem; a higienização "
+                f"A leira não atingiu {numero_br(p.temperatura_minima)} °C nas primeiras "
+                f"{p.prazo_termofilico_horas} h após a montagem; a higienização "
                 "termofílica está comprometida."
             ),
             detectado_em=fim_prazo,
@@ -108,17 +111,18 @@ def _avaliar_quedas_bruscas(
     ordenadas: Sequence[LeituraDeTemperatura], p: ParametrosDoMotor
 ) -> list[AnomaliaDetectada]:
     anomalias: list[AnomaliaDetectada] = []
-    for anterior, atual in zip(ordenadas, ordenadas[1:]):
+    for anterior, atual in pairwise(ordenadas):
         queda = anterior.temperatura_celsius - atual.temperatura_celsius
         if queda >= p.queda_brusca_delta:
+            de = numero_br(anterior.temperatura_celsius)
+            para = numero_br(atual.temperatura_celsius)
             anomalias.append(
                 AnomaliaDetectada(
                     tipo=TipoAnomalia.QUEDA_BRUSCA_TEMPERATURA,
                     severidade=NivelSeveridade.ATENCAO,
                     mensagem=(
-                        f"Queda brusca de temperatura: de {anterior.temperatura_celsius} °C "
-                        f"para {atual.temperatura_celsius} °C (-{queda} °C) entre leituras "
-                        "consecutivas."
+                        f"Queda brusca de temperatura: de {de} °C para {para} °C "
+                        f"(−{numero_br(queda)} °C) entre leituras consecutivas."
                     ),
                     detectado_em=atual.registrado_em,
                     afericao_id=atual.afericao_id,

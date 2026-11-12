@@ -71,3 +71,12 @@ def test_leira_sem_leituras():
     assert conclusao.situacao is SituacaoDoCiclo.EM_ANDAMENTO
     assert conclusao.pico_celsius is None
     assert conclusao.total_de_leituras == 0
+
+
+def test_justificativa_usa_numeros_no_formato_brasileiro():
+    conclusao = concluir_ciclo(
+        MONTAGEM, [leitura(40, "57.50")], agora=MONTAGEM + timedelta(days=5)
+    )
+
+    assert "57,5 °C 40 h" in conclusao.justificativa
+    assert "mínimo de 55 °C" in conclusao.justificativa

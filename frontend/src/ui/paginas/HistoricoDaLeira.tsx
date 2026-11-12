@@ -5,6 +5,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { usarAfericoes } from '@/aplicacao/hooks/usar-afericoes'
 import { usarAlertas } from '@/aplicacao/hooks/usar-alertas'
 import { usarEmitirLaudo, usarLeira } from '@/aplicacao/hooks/usar-leiras'
+import { usarUsuarioAtual } from '@/aplicacao/hooks/usar-sessao'
 import { resumirCiclo } from '@/dominio/ciclo'
 import { TEMPERATURA_TERMOFILICA_MINIMA } from '@/dominio/faixas'
 import {
@@ -35,6 +36,9 @@ export function HistoricoDaLeira() {
   const afericoes = usarAfericoes(leiraId)
   const alertas = usarAlertas({ leiraId })
   const emitirLaudo = usarEmitirLaudo()
+  const { data: usuario } = usarUsuarioAtual()
+  // Mesma regra da API: o laudo é emitido pela gestão, não pelo operador de campo.
+  const podeEmitirLaudo = usuario?.papel === 'gestor' || usuario?.papel === 'administrador'
 
   const resumo =
     leira.data && afericoes.data
@@ -71,7 +75,7 @@ export function HistoricoDaLeira() {
           </p>
         </div>
         <div className="linha">
-          {leira.data ? (
+          {leira.data && podeEmitirLaudo ? (
             <Botao
               variante="secundario"
               carregando={emitirLaudo.isPending}
