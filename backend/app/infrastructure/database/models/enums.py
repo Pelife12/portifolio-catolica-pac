@@ -2,6 +2,8 @@
 
 from enum import Enum
 
+import sqlalchemy as sa
+
 
 class PapelUsuario(str, Enum):
     ADMINISTRADOR = "administrador"
@@ -47,3 +49,20 @@ class AcaoAuditoria(str, Enum):
     REMOVER = "remover"
     LOGIN = "login"
     EXPORTAR_LAUDO = "exportar_laudo"
+
+
+def tipo_enum(classe: type[Enum], nome: str) -> sa.Enum:
+    """Coluna ENUM do PostgreSQL que grava o *valor* de cada membro.
+
+    Sem `values_callable`, o SQLAlchemy grava o *nome* do membro
+    (`RICO_EM_CARBONO`), mas os tipos criados pela migration inicial usam os
+    valores (`rico_em_carbono`) — qualquer INSERT falharia no banco real.
+    `create_type=False`: os tipos são criados e removidos pelas migrations.
+    """
+    return sa.Enum(
+        classe,
+        name=nome,
+        create_type=False,
+        values_callable=lambda membros: [membro.value for membro in membros],
+        validate_strings=True,
+    )

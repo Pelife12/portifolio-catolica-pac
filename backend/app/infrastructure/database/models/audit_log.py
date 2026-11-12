@@ -18,7 +18,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.infrastructure.database.base import Base
-from app.infrastructure.database.models.enums import AcaoAuditoria
+from app.infrastructure.database.models.enums import AcaoAuditoria, tipo_enum
 from app.infrastructure.database.models.mixins import UUIDPrimaryKeyMixin
 
 
@@ -30,7 +30,7 @@ class AuditLog(UUIDPrimaryKeyMixin, Base):
         sa.ForeignKey("usuarios.id", ondelete="SET NULL"), index=True
     )
     acao: Mapped[AcaoAuditoria] = mapped_column(
-        sa.Enum(AcaoAuditoria, name="acao_auditoria", create_type=False), nullable=False
+        tipo_enum(AcaoAuditoria, "acao_auditoria"), nullable=False
     )
     # Entidade afetada, identificada de forma genérica para cobrir qualquer tabela.
     entidade: Mapped[str] = mapped_column(sa.String(50), nullable=False, index=True)

@@ -5,10 +5,11 @@ registrados no metadata e que os mapeamentos são consistentes. Servem de rede
 de segurança contra erros de digitação em nomes de tabela, colunas e relações.
 """
 
+import sqlalchemy as sa
 from sqlalchemy import inspect
 
-from app.infrastructure.database.base import Base
 import app.infrastructure.database.models as modelos
+from app.infrastructure.database.base import Base
 
 TABELAS_ESPERADAS = {
     "usinas",
@@ -58,3 +59,19 @@ def test_mapeamentos_sao_configuraveis():
     for mapper in Base.registry.mappers:
         insp = inspect(mapper.class_)
         assert insp is not None
+
+
+def test_colunas_enum_gravam_o_valor_e_nao_o_nome_do_membro():
+    """Os tipos ENUM do PostgreSQL usam os valores ('rico_em_carbono'); se a
+    coluna gravasse o nome do membro ('RICO_EM_CARBONO'), todo INSERT falharia."""
+    colunas_enum = [
+        coluna
+        for tabela in Base.metadata.tables.values()
+        for coluna in tabela.columns
+        if isinstance(coluna.type, sa.Enum)
+    ]
+
+    assert len(colunas_enum) == 7
+    for coluna in colunas_enum:
+        classe = coluna.type.enum_class
+        assert coluna.type.enums == [membro.value for membro in classe], coluna

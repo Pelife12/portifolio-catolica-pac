@@ -10,7 +10,7 @@ import sqlalchemy as sa
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.infrastructure.database.base import Base
-from app.infrastructure.database.models.enums import StatusLeira
+from app.infrastructure.database.models.enums import StatusLeira, tipo_enum
 from app.infrastructure.database.models.mixins import TimestampMixin, UUIDPrimaryKeyMixin
 
 if TYPE_CHECKING:
@@ -32,7 +32,7 @@ class Leira(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         sa.DateTime(timezone=True), nullable=False
     )
     status: Mapped[StatusLeira] = mapped_column(
-        sa.Enum(StatusLeira, name="status_leira", create_type=False),
+        tipo_enum(StatusLeira, "status_leira"),
         nullable=False,
         default=StatusLeira.EM_MONTAGEM,
     )

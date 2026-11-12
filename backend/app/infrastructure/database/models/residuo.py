@@ -10,7 +10,7 @@ import sqlalchemy as sa
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.infrastructure.database.base import Base
-from app.infrastructure.database.models.enums import CategoriaResiduo
+from app.infrastructure.database.models.enums import CategoriaResiduo, tipo_enum
 from app.infrastructure.database.models.mixins import TimestampMixin, UUIDPrimaryKeyMixin
 
 
@@ -19,7 +19,7 @@ class Residuo(UUIDPrimaryKeyMixin, TimestampMixin, Base):
 
     nome: Mapped[str] = mapped_column(sa.String(150), nullable=False, unique=True)
     categoria: Mapped[CategoriaResiduo] = mapped_column(
-        sa.Enum(CategoriaResiduo, name="categoria_residuo", create_type=False),
+        tipo_enum(CategoriaResiduo, "categoria_residuo"),
         nullable=False,
     )
     # Percentuais em base seca; usados no balanço de Carbono/Nitrogênio.

@@ -9,7 +9,7 @@ import sqlalchemy as sa
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.infrastructure.database.base import Base
-from app.infrastructure.database.models.enums import PapelUsuario
+from app.infrastructure.database.models.enums import PapelUsuario, tipo_enum
 from app.infrastructure.database.models.mixins import TimestampMixin, UUIDPrimaryKeyMixin
 
 if TYPE_CHECKING:
@@ -27,7 +27,7 @@ class Usuario(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     # Hash da senha (nunca a senha em texto puro). Autenticação é da entrega de 27/08.
     senha_hash: Mapped[str] = mapped_column(sa.String(255), nullable=False)
     papel: Mapped[PapelUsuario] = mapped_column(
-        sa.Enum(PapelUsuario, name="papel_usuario", create_type=False),
+        tipo_enum(PapelUsuario, "papel_usuario"),
         nullable=False,
         default=PapelUsuario.OPERADOR,
     )

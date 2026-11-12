@@ -14,6 +14,7 @@ from app.infrastructure.database.models.enums import (
     SeveridadeAlerta,
     StatusAlerta,
     TipoAlerta,
+    tipo_enum,
 )
 from app.infrastructure.database.models.mixins import TimestampMixin, UUIDPrimaryKeyMixin
 
@@ -34,14 +35,14 @@ class Alerta(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         sa.ForeignKey("afericoes.id", ondelete="SET NULL")
     )
     tipo: Mapped[TipoAlerta] = mapped_column(
-        sa.Enum(TipoAlerta, name="tipo_alerta", create_type=False), nullable=False
+        tipo_enum(TipoAlerta, "tipo_alerta"), nullable=False
     )
     severidade: Mapped[SeveridadeAlerta] = mapped_column(
-        sa.Enum(SeveridadeAlerta, name="severidade_alerta", create_type=False),
+        tipo_enum(SeveridadeAlerta, "severidade_alerta"),
         nullable=False,
     )
     status: Mapped[StatusAlerta] = mapped_column(
-        sa.Enum(StatusAlerta, name="status_alerta", create_type=False),
+        tipo_enum(StatusAlerta, "status_alerta"),
         nullable=False,
         default=StatusAlerta.ABERTO,
     )
