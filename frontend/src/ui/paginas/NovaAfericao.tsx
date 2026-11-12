@@ -134,7 +134,7 @@ export function NovaAfericao() {
             rotulo="Umidade"
             numerico
             inputMode="decimal"
-            placeholder="55"
+            placeholder=""
             sufixo={
               umidade !== null ? `% · ${descreverUmidade(umidade)}` : '% · opcional'
             }

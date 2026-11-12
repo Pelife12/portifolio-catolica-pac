@@ -74,21 +74,32 @@ export function HistoricoDaLeira() {
               : 'Carregando…'}
           </p>
         </div>
-        <div className="linha">
-          {leira.data && podeEmitirLaudo ? (
-            <Botao
-              variante="secundario"
-              carregando={emitirLaudo.isPending}
-              textoCarregando="Gerando…"
-              onClick={() => leira.data && emitirLaudo.mutate(leira.data)}
-            >
-              Laudo PDF
-            </Botao>
-          ) : null}
-          {leira.data && leira.data.status !== 'encerrada' ? (
-            <Link className="botao" to={CAMINHOS.novaAfericao(leira.data.id)}>
-              Aferir
-            </Link>
+        <div className="pagina__acoes">
+          <div className="linha">
+            {/* Para o operador o botão aparece desabilitado, com o motivo escrito:
+                escondido, ele não sabia que o laudo existia nem onde ficava. */}
+            {leira.data && usuario ? (
+              <Botao
+                variante="secundario"
+                disabled={!podeEmitirLaudo}
+                aria-describedby={podeEmitirLaudo ? undefined : 'laudo-restrito'}
+                carregando={emitirLaudo.isPending}
+                textoCarregando="Gerando…"
+                onClick={() => leira.data && emitirLaudo.mutate(leira.data)}
+              >
+                Laudo PDF
+              </Botao>
+            ) : null}
+            {leira.data && leira.data.status !== 'encerrada' ? (
+              <Link className="botao" to={CAMINHOS.novaAfericao(leira.data.id)}>
+                Aferir
+              </Link>
+            ) : null}
+          </div>
+          {usuario && !podeEmitirLaudo ? (
+            <p id="laudo-restrito" className="pagina__acoes-nota">
+              O laudo é emitido pelo gestor da usina.
+            </p>
           ) : null}
         </div>
       </div>
@@ -178,7 +189,7 @@ export function HistoricoDaLeira() {
         )}
 
         <Cartao>
-          <span className="rotulo">Curva de temperatura</span>
+          <h2 className="secao-titulo">Curva de temperatura</h2>
           <div style={{ marginTop: 'var(--esp-4)' }}>
             {afericoes.isPending ? <Esqueleto altura={220} /> : null}
             {afericoes.data && afericoes.data.length > 0 ? (
@@ -209,7 +220,7 @@ export function HistoricoDaLeira() {
 
         {alertas.data && alertas.data.length > 0 ? (
           <Cartao tom="atencao">
-            <span className="rotulo">Alertas da leira</span>
+            <h2 className="secao-titulo">Alertas da leira</h2>
             <div className="pilha pilha--curta" style={{ marginTop: 'var(--esp-3)' }}>
               {alertas.data.map((alerta) => (
                 <p key={alerta.id} className="texto-secundario">
@@ -222,7 +233,7 @@ export function HistoricoDaLeira() {
         ) : null}
 
         <Cartao>
-          <span className="rotulo">Histórico de medições</span>
+          <h2 className="secao-titulo">Histórico de medições</h2>
           <div style={{ marginTop: 'var(--esp-3)' }}>
             {afericoes.isPending ? <ListaEsqueleto itens={4} altura={40} /> : null}
 

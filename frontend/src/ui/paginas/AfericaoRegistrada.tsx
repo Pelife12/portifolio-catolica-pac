@@ -88,7 +88,7 @@ export function AfericaoRegistrada() {
 
       <Cartao compacto>
         <div className="pilha pilha--curta">
-          <span className="rotulo">Trilha de auditoria</span>
+          <h2 className="secao-titulo">Trilha de auditoria</h2>
           <p className="texto-secundario">
             Coleta em <strong>{formatarDataHora(registro.registradoEm)}</strong>
           </p>

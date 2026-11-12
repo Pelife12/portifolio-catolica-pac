@@ -133,7 +133,7 @@ export function Painel() {
 
         {foraDaFaixa.length > 0 ? (
           <Cartao tom="critico">
-            <span className="rotulo">Exigem atenção</span>
+            <h2 className="secao-titulo">Exigem atenção</h2>
             <div className="pilha pilha--curta" style={{ marginTop: 'var(--esp-3)' }}>
               {foraDaFaixa.map((leira) => {
                 const resumo = resumoPorLeira.get(leira.id)
@@ -154,7 +154,7 @@ export function Painel() {
         ) : null}
 
         <Cartao>
-          <span className="rotulo">Leiras em acompanhamento</span>
+          <h2 className="secao-titulo">Leiras em acompanhamento</h2>
           <div style={{ marginTop: 'var(--esp-3)' }}>
             {carregando ? <ListaEsqueleto itens={4} altura={40} /> : null}
 

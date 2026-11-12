@@ -2,10 +2,14 @@
 
 import { Link, useNavigate } from 'react-router-dom'
 
-import type { Leira } from '@/aplicacao/contratos/tipos'
+import type { Afericao, Leira } from '@/aplicacao/contratos/tipos'
+import { usarAfericoes } from '@/aplicacao/hooks/usar-afericoes'
 import { usarLeiras } from '@/aplicacao/hooks/usar-leiras'
-import { diasDesde, formatarData, formatarMassa, formatarNumero } from '@/dominio/formatacao'
+import { resumirCiclo, type ResumoDoCiclo } from '@/dominio/ciclo'
+import { JANELA_RETROATIVA_HORAS } from '@/dominio/faixas'
+import { diasDesde, formatarMassa, formatarNumero } from '@/dominio/formatacao'
 import { ROTULO_STATUS_LEIRA } from '@/dominio/rotulos'
+import { classificarTemperatura, formatarTemperatura } from '@/dominio/temperatura'
 import { descreverErro } from '@/infraestrutura/http/erros'
 import { AvisoDeCarregamento, ListaEsqueleto } from '@/ui/componentes/Carregando'
 import { Cartao } from '@/ui/componentes/Cartao'
@@ -15,16 +19,18 @@ import { Botao } from '@/ui/componentes/Botao'
 import { Selo, type TomDoSelo } from '@/ui/componentes/Selo'
 import { CAMINHOS } from '@/ui/rotas/caminhos'
 
-const TOM_POR_STATUS: Record<Leira['status'], TomDoSelo> = {
-  em_montagem: 'neutro',
-  ativa: 'ok',
-  em_maturacao: 'acento',
-  encerrada: 'neutro',
-}
+const CLASSE_DA_LEITURA = {
+  criogenica: '',
+  mesofilica: 'leira-item__leitura--atencao',
+  termofilica: 'leira-item__leitura--ok',
+  excessiva: 'leira-item__leitura--perigo',
+} as const
 
 export function Leiras() {
   const navegar = useNavigate()
   const { data: leiras, isPending, isError, error, refetch } = usarLeiras()
+  // Uma consulta para todas as leiras: a última leitura de cada uma sai daqui.
+  const { data: afericoes } = usarAfericoes()
 
   return (
     <section>
@@ -39,7 +45,7 @@ export function Leiras() {
       {isPending ? (
         <>
           <AvisoDeCarregamento texto="Carregando as leiras…" />
-          <ListaEsqueleto itens={3} />
+          <ListaEsqueleto itens={3} altura={168} />
         </>
       ) : null}
 
@@ -69,7 +75,11 @@ export function Leiras() {
       {leiras && leiras.length > 0 ? (
         <div className="lista-leiras">
           {leiras.map((leira) => (
-            <ItemDeLeira key={leira.id} leira={leira} />
+            <ItemDeLeira
+              key={leira.id}
+              leira={leira}
+              resumo={resumir(leira, afericoes)}
+            />
           ))}
         </div>
       ) : null}
@@ -77,44 +87,92 @@ export function Leiras() {
   )
 }
 
-function ItemDeLeira({ leira }: { leira: Leira }) {
-  const dias = diasDesde(leira.data_montagem)
+function resumir(leira: Leira, afericoes: Afericao[] | undefined): ResumoDoCiclo | null {
+  if (!afericoes) return null
+  return resumirCiclo(
+    afericoes
+      .filter((afericao) => afericao.leira_id === leira.id)
+      .map((afericao) => ({
+        temperatura: Number(afericao.temperatura_celsius),
+        registradoEm: new Date(afericao.registrado_em),
+      })),
+    new Date(leira.data_montagem),
+  )
+}
+
+/** Situação do ciclo em uma etiqueta: é o que o operador lê de relance. */
+function seloDoCiclo(resumo: ResumoDoCiclo): { tom: TomDoSelo; texto: string } {
+  if (resumo.termofilicaNoPrazo) return { tom: 'ok', texto: 'Conforme' }
+  if (resumo.prazoTermofilicoVencido) return { tom: 'perigo', texto: 'Fora da regra' }
+  return { tom: 'atencao', texto: 'Em aquecimento' }
+}
+
+function ItemDeLeira({ leira, resumo }: { leira: Leira; resumo: ResumoDoCiclo | null }) {
+  const ultima = resumo?.ultimaLeitura ?? null
+  const horasSemColeta = resumo?.horasSemColeta ?? null
+  const recebeColeta = leira.status !== 'encerrada'
+  // Coleta em atraso (ou nunca feita) é a única que ganha o botão em destaque:
+  // com todos os botões azuis, nenhum chamava atenção.
+  const coletaPendente =
+    recebeColeta && (horasSemColeta === null || horasSemColeta > JANELA_RETROATIVA_HORAS)
+  const selo = resumo ? seloDoCiclo(resumo) : null
 
   return (
-    <Cartao compacto>
+    <Cartao compacto className="leira-item">
       <div className="leira-item__topo">
         {/* O código leva ao histórico da leira. */}
         <Link className="leira-item__codigo" to={CAMINHOS.leira(leira.id)}>
           {leira.codigo}
         </Link>
-        <Selo tom={TOM_POR_STATUS[leira.status]}>{ROTULO_STATUS_LEIRA[leira.status]}</Selo>
+        {leira.status === 'ativa' && selo ? (
+          <Selo tom={selo.tom}>{selo.texto}</Selo>
+        ) : (
+          <Selo tom="neutro">{ROTULO_STATUS_LEIRA[leira.status]}</Selo>
+        )}
       </div>
 
-      <div className="leira-item__dados">
-        <span className="leira-item__dado">
-          Montada em <strong>{formatarData(leira.data_montagem)}</strong> · dia{' '}
-          <strong>{dias}</strong>
-        </span>
-        {leira.relacao_cn_inicial ? (
-          <span className="leira-item__dado">
-            C/N inicial <strong>{formatarNumero(leira.relacao_cn_inicial, 1)}</strong>
-          </span>
-        ) : null}
-        {leira.massa_total_kg ? (
-          <span className="leira-item__dado">
-            Lote <strong>{formatarMassa(leira.massa_total_kg)}</strong>
-          </span>
-        ) : null}
+      <div className="leira-item__leitura-bloco">
+        {ultima ? (
+          <>
+            <p
+              className={`leira-item__leitura ${
+                CLASSE_DA_LEITURA[classificarTemperatura(ultima.temperatura)]
+              }`}
+            >
+              {formatarTemperatura(ultima.temperatura)}
+              <span className="leira-item__unidade">°C</span>
+            </p>
+            <p className="texto-secundario">
+              última coleta há {formatarNumero(horasSemColeta ?? 0, 0)} h
+            </p>
+          </>
+        ) : (
+          <p className="texto-secundario">{resumo ? 'Sem coletas ainda' : 'Carregando leituras…'}</p>
+        )}
       </div>
+
+      <dl className="leira-item__dados">
+        <div>
+          <dt>Ciclo</dt>
+          <dd>dia {diasDesde(leira.data_montagem)}</dd>
+        </div>
+        <div>
+          <dt>C/N inicial</dt>
+          <dd>{leira.relacao_cn_inicial ? formatarNumero(leira.relacao_cn_inicial, 1) : '—'}</dd>
+        </div>
+        <div>
+          <dt>Lote</dt>
+          <dd>{leira.massa_total_kg ? formatarMassa(leira.massa_total_kg) : '—'}</dd>
+        </div>
+      </dl>
 
       {/* Leira encerrada não recebe coleta: o ciclo já foi laudado. */}
-      {leira.status !== 'encerrada' ? (
+      {recebeColeta ? (
         <Link
-          className="botao botao--bloco"
-          style={{ marginTop: 'var(--esp-4)' }}
+          className={`botao botao--bloco${coletaPendente ? '' : ' botao--secundario'}`}
           to={CAMINHOS.novaAfericao(leira.id)}
         >
-          Registrar aferição
+          {coletaPendente ? 'Registrar aferição · em atraso' : 'Registrar aferição'}
         </Link>
       ) : null}
     </Cartao>

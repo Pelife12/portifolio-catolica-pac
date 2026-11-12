@@ -8,18 +8,23 @@
 
 import { TEMPERATURA_TERMOFILICA_MINIMA } from '@/dominio/faixas'
 import { formatarData } from '@/dominio/formatacao'
+import { usarLarguraDoElemento } from '@/ui/hooks/usar-largura-do-elemento'
 
 export interface PontoDaCurva {
   registradoEm: string
   temperatura: number
 }
 
-const LARGURA = 640
+// Largura usada até a primeira medição do contêiner; a altura é fixa.
+const LARGURA_INICIAL = 640
+const LARGURA_MINIMA = 280
 const ALTURA = 240
 const MARGEM = { topo: 16, direita: 12, base: 28, esquerda: 38 }
 
 export function GraficoDeTemperatura({ pontos }: { pontos: PontoDaCurva[] }) {
+  const [caixa, larguraMedida] = usarLarguraDoElemento<HTMLDivElement>(LARGURA_INICIAL)
   if (pontos.length === 0) return null
+  const LARGURA = Math.max(LARGURA_MINIMA, larguraMedida)
 
   const ordenados = [...pontos].sort(
     (a, b) => new Date(a.registradoEm).getTime() - new Date(b.registradoEm).getTime(),
@@ -49,9 +54,13 @@ export function GraficoDeTemperatura({ pontos }: { pontos: PontoDaCurva[] }) {
   const yReferencia = y(TEMPERATURA_TERMOFILICA_MINIMA)
 
   return (
-    <div>
+    <div ref={caixa}>
+      {/* Desenhado na largura medida (1 unidade = 1 px): o texto mantém 12px em
+          qualquer tela, em vez de crescer junto com o gráfico no desktop. */}
       <svg
         className="grafico"
+        width={LARGURA}
+        height={ALTURA}
         viewBox={`0 0 ${LARGURA} ${ALTURA}`}
         role="img"
         aria-label={`Curva de temperatura com ${ordenados.length} aferições, de ${formatarData(
@@ -73,7 +82,7 @@ export function GraficoDeTemperatura({ pontos }: { pontos: PontoDaCurva[] }) {
               x={MARGEM.esquerda - 8}
               y={y(valor) + 4}
               textAnchor="end"
-              fontSize="11"
+              fontSize="12"
               fontFamily="var(--fonte-mono)"
               fill="var(--fg2)"
             >
@@ -96,7 +105,7 @@ export function GraficoDeTemperatura({ pontos }: { pontos: PontoDaCurva[] }) {
           x={LARGURA - MARGEM.direita}
           y={yReferencia - 6}
           textAnchor="end"
-          fontSize="11"
+          fontSize="12"
           fontFamily="var(--fonte-mono)"
           fill="var(--ok)"
         >
@@ -122,7 +131,7 @@ export function GraficoDeTemperatura({ pontos }: { pontos: PontoDaCurva[] }) {
         <text
           x={MARGEM.esquerda}
           y={ALTURA - 8}
-          fontSize="11"
+          fontSize="12"
           fontFamily="var(--fonte-mono)"
           fill="var(--fg2)"
         >
@@ -132,7 +141,7 @@ export function GraficoDeTemperatura({ pontos }: { pontos: PontoDaCurva[] }) {
           x={LARGURA - MARGEM.direita}
           y={ALTURA - 8}
           textAnchor="end"
-          fontSize="11"
+          fontSize="12"
           fontFamily="var(--fonte-mono)"
           fill="var(--fg2)"
         >

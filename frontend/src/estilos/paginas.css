@@ -2,6 +2,7 @@
 
 .pagina__cabecalho {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--esp-3);
@@ -24,10 +25,32 @@
 
 /* ---------- Lista de leiras ---------- */
 
+/* Grade: uma coluna no celular, duas e três conforme a largura. A leitura da
+ * temperatura é o elemento dominante de cada cartão, porque é o que o operador
+ * procura ao abrir o app. */
 .lista-leiras {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--esp-3);
+}
+
+@media (min-width: 640px) {
+  .lista-leiras {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .lista-leiras {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--esp-4);
+  }
+}
+
+.leira-item {
   display: flex;
   flex-direction: column;
-  gap: var(--esp-3);
+  gap: var(--esp-4);
 }
 
 .leira-item__topo {
@@ -40,25 +63,78 @@
 .leira-item__codigo {
   font-size: 18px;
   font-weight: 700;
+  color: var(--fg);
 }
 
-.leira-item__dados {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--esp-2) var(--esp-4);
-  margin-top: var(--esp-2);
+.leira-item__codigo:hover {
+  color: var(--acento);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-.leira-item__dado {
-  font-size: 13px;
+.leira-item__leitura {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.leira-item__leitura--ok {
+  color: var(--ok);
+}
+
+.leira-item__leitura--atencao {
+  color: var(--atencao);
+}
+
+.leira-item__leitura--perigo {
+  color: var(--perigo);
+}
+
+.leira-item__unidade {
+  margin-left: 4px;
+  font-size: 18px;
+  font-weight: 600;
   color: var(--fg2);
 }
 
-.leira-item__dado strong {
-  color: var(--fg);
-  font-family: var(--fonte-mono);
-  font-weight: 500;
+.leira-item__leitura-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 62px;
+  justify-content: flex-end;
 }
+
+/* Dados secundários em três colunas fixas, com divisória só no topo do grupo. */
+.leira-item__dados {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--esp-2);
+  margin: 0;
+  padding-top: var(--esp-3);
+  border-top: 1px solid var(--linha);
+}
+
+.leira-item__dados dt {
+  font-size: 12px;
+  color: var(--fg2);
+}
+
+.leira-item__dados dd {
+  margin: 2px 0 0;
+  font-family: var(--fonte-mono);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* O botão fica sempre no pé do cartão, alinhado entre cartões vizinhos. */
+.leira-item > .botao {
+  margin-top: auto;
+}
+
 
 /* ---------- Grade de indicadores ---------- */
 
@@ -267,10 +343,8 @@
   border-radius: 999px;
   background: var(--superficie);
   color: var(--fg2);
-  font-family: var(--fonte-mono);
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-size: 14px;
+  font-weight: 500;
   cursor: pointer;
 }
 
@@ -278,4 +352,51 @@
   border-color: var(--acento);
   color: var(--acento);
   font-weight: 500;
+}
+
+/* ---------- Cadastro de leira em duas colunas ----------
+ * Celular: tudo empilhado. Desktop: formulário à esquerda e o traço calculado
+ * fixo à direita, acompanhando a rolagem enquanto a mistura é montada. */
+
+.cadastro {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--esp-4);
+}
+
+@media (min-width: 1000px) {
+  .cadastro {
+    grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1fr);
+    align-items: start;
+    gap: var(--esp-5);
+  }
+
+  .cadastro__resultado {
+    position: sticky;
+    top: calc(72px + var(--esp-5));
+  }
+}
+
+/* Na coluna estreita do resultado, os quatro indicadores ficam em 2x2. */
+.cadastro__resultado .indicadores {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Ações do cabeçalho da página, com nota explicativa opcional embaixo. */
+.pagina__acoes {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--esp-1);
+}
+
+.pagina__acoes-nota {
+  font-size: 12.5px;
+  color: var(--fg2);
+}
+
+@media (max-width: 480px) {
+  .pagina__acoes {
+    align-items: flex-start;
+  }
 }

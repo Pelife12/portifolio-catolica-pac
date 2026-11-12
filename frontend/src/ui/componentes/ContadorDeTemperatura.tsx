@@ -60,7 +60,7 @@ export function ContadorDeTemperatura({ valor, aoMudar, desabilitado = false }: 
           >
             {formatarTemperatura(valor)}
           </output>
-          <p className="contador__unidade">°C · {descreverTemperatura(valor)}</p>
+          <p className="contador__unidade">°C</p>
         </div>
 
         <BotaoDePasso
@@ -71,6 +71,9 @@ export function ContadorDeTemperatura({ valor, aoMudar, desabilitado = false }: 
         />
       </div>
 
+      {/* A fase fica em linha própria, na largura toda: espremida entre os botões
+          de 72px, quebrava em três linhas no celular. */}
+      <p className={`contador__fase ${CLASSE_POR_FASE[fase]}`}>{descreverTemperatura(valor)}</p>
       <p className="contador__nota">Passo de 0,5 °C. Toque longo acelera.</p>
     </div>
   )
