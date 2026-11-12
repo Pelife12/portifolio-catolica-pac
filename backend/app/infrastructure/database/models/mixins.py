@@ -21,7 +21,15 @@ class UUIDPrimaryKeyMixin:
 
 
 class TimestampMixin:
-    """Carimbos de criação e atualização, preenchidos pelo próprio banco."""
+    """Carimbos de criação e atualização, preenchidos pelo próprio banco.
+
+    `eager_defaults`: os valores gerados pelo banco voltam no próprio INSERT/UPDATE
+    (RETURNING). Sem isso, `atualizado_em` fica expirado depois de um UPDATE e a
+    leitura seguinte (ao serializar a resposta) tenta um carregamento preguiçoso,
+    proibido na sessão assíncrona — o erro MissingGreenlet derrubava toda edição.
+    """
+
+    __mapper_args__ = {"eager_defaults": True}
 
     criado_em: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
