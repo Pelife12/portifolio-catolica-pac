@@ -32,6 +32,9 @@ services:
       AMBIENTE: ${AMBIENTE:-desenvolvimento}
       DEBUG: ${DEBUG:-true}
       JWT_SEGREDO: ${JWT_SEGREDO:-troque-este-segredo-em-producao-com-uma-chave-longa-e-aleatoria}
+      SERCO_GESTOR_EMAIL: ${SERCO_GESTOR_EMAIL:-}
+      SERCO_GESTOR_SENHA: ${SERCO_GESTOR_SENHA:-}
+      SERCO_GESTOR_NOME: ${SERCO_GESTOR_NOME:-Gestor da usina}
       JWT_ALGORITMO: ${JWT_ALGORITMO:-HS256}
       JWT_EXPIRA_MINUTOS: ${JWT_EXPIRA_MINUTOS:-480}
       TZ: America/Sao_Paulo

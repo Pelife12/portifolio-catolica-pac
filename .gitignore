@@ -26,3 +26,6 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Cache incremental do TypeScript
+*.tsbuildinfo

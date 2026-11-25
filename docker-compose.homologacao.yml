@@ -44,6 +44,9 @@ services:
       AMBIENTE: homologacao
       DEBUG: "false"
       JWT_SEGREDO: ${JWT_SEGREDO:?defina JWT_SEGREDO para subir a homologação}
+      SERCO_GESTOR_EMAIL: ${SERCO_GESTOR_EMAIL:-}
+      SERCO_GESTOR_SENHA: ${SERCO_GESTOR_SENHA:-}
+      SERCO_GESTOR_NOME: ${SERCO_GESTOR_NOME:-Gestor da usina}
       ORIGENS_PERMITIDAS: '["${URL_DO_PWA:-http://localhost:8080}"]'
       TZ: America/Sao_Paulo
     ports:
