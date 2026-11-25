@@ -95,13 +95,24 @@ Na raiz do projeto, no terminal do VS Code, com o Docker Desktop aberto:
 
 | Comando | O que faz |
 | --- | --- |
-| `.\serco subir` | Cria e sobe banco, API e PWA, e carrega os dados de demonstração |
+| `.\serco subir` | Cria e sobe banco, API e PWA, e mostra o acesso do gestor inicial |
 | `.\serco atualizar` | Reconstrói API e PWA com o código atual e recria os containers (o banco fica intacto) |
-| `.\serco banco` | Aplica migrations pendentes e garante os dados de demonstração |
-| `.\serco zerar-banco` | Apaga o banco e recria com dados novos (pede confirmação) |
+| `.\serco banco` | Aplica migrations pendentes e garante o gestor inicial |
+| `.\serco demo` | Carrega a usina de demonstração (só numa instalação ainda sem usina) |
+| `.\serco zerar-banco` | Apaga o banco e volta ao primeiro acesso, sem dados (pede confirmação) |
 | `.\serco parar` | Para tudo, mantendo os dados |
 | `.\serco status` | Mostra os containers e os endereços |
 | `.\serco logs` | Acompanha o log da API |
+
+### Primeiro acesso
+
+Nada vem pré-cadastrado além de um gestor inicial, criado na primeira subida a partir do `.env` (`SERCO_GESTOR_EMAIL`, `SERCO_GESTOR_SENHA`, `SERCO_GESTOR_NOME`) quando o banco não tem nenhum usuário. O `.\serco subir` preenche esses valores se faltarem (com uma senha provisória aleatória) e os mostra no terminal.
+
+1. O gestor entra com a senha provisória e é obrigado a **trocá-la**.
+2. Em seguida **cadastra a usina** (uma por instalação) e escolhe com quais resíduos do catálogo padrão começar.
+3. Em **Gestão**, cadastra os usuários (com senha provisória, trocada no primeiro login), edita a usina e mantém o catálogo de resíduos.
+
+Perfis: o **operador** cadastra leiras, registra coletas e trata alertas; o **gestor** faz tudo isso, emite o laudo em PDF e administra a gestão. Usuários não são excluídos, só desativados (o nome continua nas coletas e laudos). Resíduos podem ser desativados e reativados, ou ir para a **lixeira**, de onde são restaurados ou excluídos de vez; as leiras guardam uma cópia dos valores do resíduo da época da montagem. Toda ação da gestão fica na auditoria.
 
 ### Homologação
 
@@ -116,10 +127,11 @@ PWA em <http://localhost:8080> · documentação da API em <http://localhost:800
 ### Demonstração ponta a ponta
 
 ```bash
-docker compose -f docker-compose.homologacao.yml exec api python -m scripts.seed_demo
+.\serco demo
+# ou: docker compose -f docker-compose.homologacao.yml exec api python -m scripts.seed_demo
 ```
 
-O script cria uma usina de demonstração com um gestor, um operador e três leiras — uma conforme, uma não conforme (com alerta do motor) e uma em andamento — e imprime os acessos de teste no terminal. Roteiro sugerido:
+Só roda numa instalação ainda sem usina (logo depois de `.\serco zerar-banco`, por exemplo). O script cria uma usina de demonstração com um gestor, um operador e três leiras — uma conforme, uma não conforme (com alerta do motor) e uma em andamento — e imprime os acessos de teste no terminal. Roteiro sugerido:
 
 1. **Entrar** como operador no celular e instalar o app ("Adicionar à tela inicial").
 2. **Coletar** na LR-103: ajustar a temperatura com `+`/`−` (toque longo acelera), aguardar o GPS e registrar.
