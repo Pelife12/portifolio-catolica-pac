@@ -85,7 +85,6 @@ def montar(leira, afericoes):
         afericao_repo=Repo(listar=listar_afericoes),
         alerta_repo=Repo(listar=vazio),
         leira_residuo_repo=Repo(listar_por_leira=vazio),
-        residuo_repo=Repo(obter_por_ids=vazio),
         auditoria_repo=auditoria,
         gerador=gerador,
         parametros=ParametrosDoMotor(),

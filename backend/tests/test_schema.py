@@ -71,7 +71,7 @@ def test_colunas_enum_gravam_o_valor_e_nao_o_nome_do_membro():
         if isinstance(coluna.type, sa.Enum)
     ]
 
-    assert len(colunas_enum) == 7
+    assert len(colunas_enum) == 8  # inclui o retrato da categoria em leira_residuos
     for coluna in colunas_enum:
         classe = coluna.type.enum_class
         assert coluna.type.enums == [membro.value for membro in classe], coluna
