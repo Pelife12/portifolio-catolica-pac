@@ -116,9 +116,11 @@ export class ClienteHttp {
 
     let codigo = `HTTP_${resposta.status}`
     let mensagem = 'Não foi possível concluir a operação.'
+    let pendencia: CorpoDeErro['pendencia'] | null = null
     try {
       const corpo = (await resposta.json()) as Partial<CorpoDeErro> & { detail?: unknown }
       if (corpo.erro) codigo = corpo.erro
+      if (corpo.pendencia) pendencia = corpo.pendencia
       if (corpo.mensagem) {
         mensagem = corpo.mensagem
       } else if (typeof corpo.detail === 'string') {
@@ -134,6 +136,6 @@ export class ClienteHttp {
       // Resposta sem JSON (502 de proxy, por exemplo): fica a mensagem genérica.
     }
 
-    return new ErroDeApi(resposta.status, codigo, mensagem)
+    return new ErroDeApi(resposta.status, codigo, mensagem, pendencia)
   }
 }

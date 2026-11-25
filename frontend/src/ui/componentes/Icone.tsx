@@ -2,13 +2,15 @@
  * Conjunto de ícones em traço, desenhado inline.
  *
  * São poucos e fechados no conjunto usado pelo app: uma biblioteca inteira só
- * para oito glifos pesaria no carregamento do celular no pátio.
+ * para uma dúzia de glifos pesaria no carregamento do celular no pátio.
  */
 
 export type NomeDoIcone =
   | 'alerta'
   | 'alertas'
   | 'confirmado'
+  | 'conta'
+  | 'gestao'
   | 'gps'
   | 'gps-sem-sinal'
   | 'leira'
@@ -24,6 +26,8 @@ const TRACADOS: Record<NomeDoIcone, string> = {
   alerta: 'M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',
   alertas: 'M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0',
   confirmado: 'M20 6 9 17l-5-5',
+  conta: 'M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10z',
+  gestao: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
   gps: 'M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z',
   'gps-sem-sinal': 'M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11zM4.5 4.5l15 15',
   leira: 'M3 18h18M5 18c1.5-5 3.5-8 7-8s5.5 3 7 8M9 18c.6-2.4 1.5-4 3-4s2.4 1.6 3 4',

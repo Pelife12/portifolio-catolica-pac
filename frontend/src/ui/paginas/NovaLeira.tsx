@@ -93,13 +93,14 @@ export function NovaLeira() {
   const podeSalvar =
     codigo.trim().length > 0 &&
     dataMontagem !== '' &&
-    Boolean(usuario) &&
+    Boolean(usuario?.usina_id) &&
     // Massa inválida não some em silêncio da composição: bloqueia o cadastro.
     !linhas.some((linha) => massaInvalida(linha.massa)) &&
     !criarLeira.isPending
 
   function enviar() {
-    if (!usuario) return
+    // A barreira de rotas garante a usina; a checagem só satisfaz o tipo.
+    if (!usuario?.usina_id) return
     criarLeira.mutate(
       {
         dados: {

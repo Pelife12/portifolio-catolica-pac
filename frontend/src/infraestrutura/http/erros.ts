@@ -1,5 +1,6 @@
 /** Erros da borda HTTP, traduzidos para algo que a tela saiba exibir. */
 
+import type { Pendencia } from '@/aplicacao/contratos/tipos'
 import { JANELA_RETROATIVA_HORAS } from '@/dominio/faixas'
 
 export class ErroDeApi extends Error {
@@ -7,6 +8,8 @@ export class ErroDeApi extends Error {
     readonly status: number,
     readonly codigo: string,
     mensagem: string,
+    /** Configuração que falta (senha provisória, usina) antes de usar o sistema. */
+    readonly pendencia: Pendencia | null = null,
   ) {
     super(mensagem)
     this.name = 'ErroDeApi'
@@ -53,6 +56,9 @@ export function descreverErro(erro: unknown): string {
       return `Coleta recusada pela trava de ${JANELA_RETROATIVA_HORAS} horas. Confira a data e a hora do aparelho.`
     }
     if (erro.naoAutenticado) return 'Sessão expirada. Entre novamente para continuar.'
+    // A mensagem da API já diz o que falta (trocar a senha, cadastrar a usina).
+    if (erro.pendencia) return erro.message
+    if (erro.semPermissao && erro.codigo === 'AcessoNegado' && erro.message) return erro.message
     if (erro.semPermissao) return 'Seu perfil não tem permissão para esta ação.'
     return erro.message
   }

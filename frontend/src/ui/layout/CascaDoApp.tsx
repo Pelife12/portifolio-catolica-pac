@@ -5,11 +5,12 @@
  * no desktop — a decisão é só de CSS, o HTML é o mesmo.
  */
 
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 
 import { usarAlertas } from '@/aplicacao/hooks/usar-alertas'
 import { usarFila, usarSincronizacaoAutomatica } from '@/aplicacao/hooks/usar-fila'
 import { usarSair, usarUsuarioAtual } from '@/aplicacao/hooks/usar-sessao'
+import { ehGestao } from '@/dominio/acesso'
 import { ROTULO_PAPEL } from '@/dominio/rotulos'
 import { AlternadorDeTema } from '@/ui/componentes/AlternadorDeTema'
 import { AvisoDeNovaVersao } from '@/ui/componentes/AvisoDeNovaVersao'
@@ -31,11 +32,15 @@ const ABAS: Aba[] = [
   { para: CAMINHOS.fila, texto: 'Fila', icone: 'recarregar' },
 ]
 
+/** Só para a gestão; a rota também é barrada para o operador. */
+const ABA_DE_GESTAO: Aba = { para: CAMINHOS.gestao, texto: 'Gestão', icone: 'gestao' }
+
 export function CascaDoApp() {
   const { data: usuario } = usarUsuarioAtual()
   const online = usarStatusDeRede()
   const sair = usarSair()
   const { pathname } = useLocation()
+  const abas = ehGestao(usuario?.papel) ? [...ABAS, ABA_DE_GESTAO] : ABAS
 
   // Marcador da aba: só alertas abertos entram, senão vira ruído permanente.
   const { data: alertasAbertos } = usarAlertas({ status: 'aberto' })
@@ -63,7 +68,7 @@ export function CascaDoApp() {
 
         {/* Mesma navegação: no celular é fixada no rodapé (CSS), no desktop fica na linha do topo. */}
         <nav className="casca__navegacao" aria-label="Seções do aplicativo">
-          {ABAS.map((aba) => (
+          {abas.map((aba) => (
             <NavLink
               key={aba.para}
               to={aba.para}
@@ -89,6 +94,15 @@ export function CascaDoApp() {
         </nav>
 
         <AlternadorDeTema />
+        <Link
+          to={CAMINHOS.conta}
+          className="botao botao--secundario botao--icone"
+          aria-label="Minha conta"
+          title="Minha conta"
+          aria-current={pathname === CAMINHOS.conta ? 'page' : undefined}
+        >
+          <Icone nome="conta" tamanho={18} />
+        </Link>
         <button
           type="button"
           className="botao botao--secundario botao--icone"

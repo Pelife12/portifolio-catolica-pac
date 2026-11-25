@@ -18,7 +18,7 @@
  */
 
 // Mudar a versão renova os caches (shell, ícones) em quem já instalou o app.
-const VERSAO = 'v2'
+const VERSAO = 'v3'
 const CACHE_SHELL = `serco-shell-${VERSAO}`
 const CACHE_ASSETS = `serco-assets-${VERSAO}`
 const CACHE_API = `serco-api-${VERSAO}`

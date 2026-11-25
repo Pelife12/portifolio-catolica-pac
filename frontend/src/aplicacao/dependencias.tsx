@@ -11,6 +11,7 @@ import { createContext, useContext, useMemo, type ReactNode } from 'react'
 import { AfericoesApi } from '@/aplicacao/api/afericoes-api'
 import { AlertasApi } from '@/aplicacao/api/alertas-api'
 import { AutenticacaoApi } from '@/aplicacao/api/autenticacao-api'
+import { GestaoApi } from '@/aplicacao/api/gestao-api'
 import { LeirasApi } from '@/aplicacao/api/leiras-api'
 import { ResiduosApi } from '@/aplicacao/api/residuos-api'
 import type { ArmazenamentoDeSessao } from '@/aplicacao/portas/armazenamento-de-sessao'
@@ -32,6 +33,7 @@ export interface Dependencias {
   autenticacao: AutenticacaoApi
   leiras: LeirasApi
   residuos: ResiduosApi
+  gestao: GestaoApi
   afericoes: AfericoesApi
   alertas: AlertasApi
   fila: FilaDeAfericoes
@@ -77,6 +79,7 @@ export function montarDependencias(
     autenticacao: new AutenticacaoApi(http),
     leiras: new LeirasApi(http),
     residuos: new ResiduosApi(http),
+    gestao: new GestaoApi(http),
     afericoes,
     alertas: new AlertasApi(http),
     fila,

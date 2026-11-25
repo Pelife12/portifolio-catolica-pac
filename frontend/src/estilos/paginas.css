@@ -400,3 +400,282 @@
     align-items: flex-start;
   }
 }
+
+/* ---------- Primeiro acesso ----------
+ * Fora da casca do app: só a marca, o tema e sair. A caixa larga acomoda a
+ * lista de resíduos do cadastro da usina sem esticar as linhas no desktop. */
+
+.casca-auth__caixa--larga {
+  max-width: 640px;
+}
+
+.primeiro-acesso__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+}
+
+.primeiro-acesso__emblema {
+  width: 36px;
+  height: 36px;
+}
+
+.primeiro-acesso__marca {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.primeiro-acesso__passo {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--acento);
+}
+
+.primeiro-acesso__titulo {
+  margin: 0;
+  font-size: 22px;
+}
+
+/* Lista de escolha (resíduos do catálogo): a linha inteira é o alvo do toque. */
+.escolha-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.escolha-grupo > .rotulo {
+  margin-bottom: var(--esp-1);
+}
+
+.escolha {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  min-height: var(--alvo-min);
+  padding: var(--esp-2) var(--esp-3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-interno);
+  cursor: pointer;
+}
+
+.escolha:has(input:checked) {
+  border-color: var(--acento);
+}
+
+.escolha input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--acento);
+}
+
+.escolha__texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.escolha__nome {
+  font-weight: 500;
+}
+
+.escolha__detalhe {
+  font-size: 12.5px;
+  color: var(--fg2);
+}
+
+/* ---------- Campos agrupados ---------- */
+
+.campo-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.campo-grupo__linha {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--esp-3);
+}
+
+.campo-grupo__linha--tres {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 420px) {
+  .campo-grupo__linha--tres {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Campo com botão ao lado (senha provisória + "Gerar outra"). */
+.campo-com-acao {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--esp-2);
+}
+
+.campo-com-acao > .botao {
+  /* Alinha com a caixa do campo, abaixo do rótulo. */
+  margin-top: 26px;
+}
+
+.texto-ok {
+  margin: 0;
+  color: var(--ok);
+  font-weight: 500;
+}
+
+/* ---------- Conta e gestão ---------- */
+
+.pagina-estreita {
+  max-width: 640px;
+}
+
+.ficha {
+  display: grid;
+  gap: var(--esp-3);
+  margin: 0;
+}
+
+.ficha > div {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: var(--esp-3);
+}
+
+.ficha dt {
+  color: var(--fg2);
+}
+
+.ficha dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 420px) {
+  .ficha > div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+
+.senha-provisoria {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+/* Seções da gestão: abas sublinhadas, distintas dos filtros em pílula. */
+.secoes {
+  display: flex;
+  gap: var(--esp-1);
+  margin-bottom: var(--esp-5);
+  border-bottom: 1px solid var(--linha);
+  /* Rola na horizontal se faltar espaço, sem barra visível (o sublinhado do
+     item ativo, com margem negativa, criaria uma barra vertical à toa). */
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.secoes__item {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alvo-min);
+  padding: 0 var(--esp-4);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  color: var(--fg2);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.secoes__item[aria-current='page'] {
+  border-bottom-color: var(--acento);
+  color: var(--fg);
+}
+
+.lista-gestao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item-gestao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+}
+
+.item-gestao__dados {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+  min-width: 0;
+  flex: 1 1 240px;
+}
+
+.item-gestao__dados p {
+  margin: 0;
+}
+
+.item-gestao__nome {
+  font-size: 16px;
+}
+
+.item-gestao__valores {
+  font-size: 13px;
+  color: var(--fg2);
+}
+
+.item-gestao__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+}
+
+.item-gestao + .faixa-erro {
+  margin-top: var(--esp-3);
+}
+
+/* Inativo, desativado ou na lixeira: continua legível, mas recua. */
+.cartao--apagado {
+  background: var(--fundo);
+  box-shadow: none;
+}
+
+.botao--texto-perigo {
+  color: var(--perigo);
+}
+
+/* Confirmação da exclusão definitiva, no lugar das ações: sem modal. */
+.confirmacao-perigo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  flex: 1 1 100%;
+  padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--perigo);
+  border-radius: var(--raio-interno);
+}
+
+.confirmacao-perigo p {
+  margin: 0;
+}

@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useSyncExternalStore } from 'react'
 
 import { usarDependencias } from '@/aplicacao/dependencias'
-import type { Usuario } from '@/aplicacao/contratos/tipos'
+import type { TrocarSenha, Usuario } from '@/aplicacao/contratos/tipos'
 import { enviarAoServiceWorker } from '@/infraestrutura/pwa/service-worker'
 
 import { chaves } from './chaves'
@@ -39,6 +39,17 @@ export function usarEntrar() {
       // Some com o cache do usuário anterior antes de buscar o novo.
       void cliente.invalidateQueries({ queryKey: chaves.usuarioAtual })
     },
+  })
+}
+
+export function usarTrocarSenha() {
+  const { autenticacao } = usarDependencias()
+  const cliente = useQueryClient()
+
+  return useMutation({
+    mutationFn: (dados: TrocarSenha) => autenticacao.trocarSenha(dados),
+    // A senha provisória deixa de bloquear: a barreira de rotas relê o usuário.
+    onSuccess: () => cliente.invalidateQueries({ queryKey: chaves.usuarioAtual }),
   })
 }
 

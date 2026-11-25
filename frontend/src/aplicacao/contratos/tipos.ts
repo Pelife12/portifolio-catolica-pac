@@ -34,13 +34,35 @@ export interface Token {
 
 export interface Usuario {
   id: string
-  usina_id: string
+  /** Nulo só para o gestor inicial, até ele cadastrar a usina no primeiro acesso. */
+  usina_id: string | null
   nome: string
   email: string
   papel: PapelUsuario
   ativo: boolean
+  /** Senha provisória (gestor inicial ou criada/redefinida pela gestão). */
+  troca_de_senha_obrigatoria: boolean
   criado_em: string
   atualizado_em: string
+}
+
+/** A usina é sempre a de quem cria: a instalação atende uma usina só. */
+export interface UsuarioCriar {
+  nome: string
+  email: string
+  senha_provisoria: string
+  papel: PapelUsuario
+}
+
+export interface UsuarioAtualizar {
+  nome?: string
+  email?: string
+  papel?: PapelUsuario
+  ativo?: boolean
+}
+
+export interface TrocarSenha {
+  nova_senha: string
 }
 
 export interface Usina {
@@ -55,6 +77,26 @@ export interface Usina {
   atualizado_em: string
 }
 
+export interface UsinaAtualizar {
+  nome?: string
+  cnpj?: string | null
+  endereco?: string | null
+  latitude?: number | null
+  longitude?: number | null
+}
+
+/** Cadastro do primeiro acesso: dados da usina e os resíduos padrão escolhidos. */
+export interface UsinaInicial extends UsinaAtualizar {
+  nome: string
+  residuos_padrao: string[]
+}
+
+/** Ciclo de vida: ativo ⇄ inativo; qualquer um → lixeira → restaurado ou excluído. */
+export type SituacaoDoResiduo = 'ativo' | 'inativo' | 'lixeira'
+
+/** Filtro da listagem (plural, como a API recebe). */
+export type FiltroDeResiduos = 'ativos' | 'inativos' | 'lixeira' | 'todos'
+
 export interface Residuo {
   id: string
   nome: string
@@ -63,8 +105,29 @@ export interface Residuo {
   percentual_nitrogenio: string
   teor_umidade_percentual: string
   ativo: boolean
+  excluido_em: string | null
+  situacao: SituacaoDoResiduo
   criado_em: string
   atualizado_em: string
+}
+
+export interface ResiduoCriar {
+  nome: string
+  categoria: CategoriaResiduo
+  percentual_carbono: number
+  percentual_nitrogenio: number
+  teor_umidade_percentual: number
+}
+
+export type ResiduoAtualizar = Partial<ResiduoCriar>
+
+/** Item do catálogo oferecido no primeiro acesso (ainda não pertence à usina). */
+export interface ResiduoPadrao {
+  nome: string
+  categoria: CategoriaResiduo
+  percentual_carbono: string
+  percentual_nitrogenio: string
+  teor_umidade_percentual: string
 }
 
 export interface Leira {
@@ -109,9 +172,17 @@ export interface ResultadoDoTraco {
   umidade_dentro_do_ideal: boolean
 }
 
+/**
+ * Item da composição gravada. Guarda uma cópia do resíduo como ele era na
+ * montagem: editar ou excluir o resíduo depois não muda a leira nem o laudo.
+ */
 export interface ItemDaComposicaoSalva {
-  residuo_id: string
+  /** Nulo quando o resíduo foi excluído definitivamente. */
+  residuo_id: string | null
   residuo_nome: string
+  percentual_carbono: string
+  percentual_nitrogenio: string
+  teor_umidade_percentual: string
   massa_kg: string
 }
 
@@ -159,4 +230,8 @@ export interface Alerta {
 export interface CorpoDeErro {
   erro: string
   mensagem: string
+  /** Só no erro ConfiguracaoPendente: o que falta antes de usar o sistema. */
+  pendencia?: Pendencia
 }
+
+export type Pendencia = 'troca_de_senha' | 'usina'

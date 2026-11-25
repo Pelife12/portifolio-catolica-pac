@@ -1,6 +1,6 @@
 /** Chamadas de autenticação. */
 
-import type { Token, Usuario } from '@/aplicacao/contratos/tipos'
+import type { Token, TrocarSenha, Usuario } from '@/aplicacao/contratos/tipos'
 import type { ClienteHttp } from '@/infraestrutura/http/cliente-http'
 
 export class AutenticacaoApi {
@@ -17,5 +17,10 @@ export class AutenticacaoApi {
 
   eu(): Promise<Usuario> {
     return this.http.requisitar<Usuario>('/auth/eu')
+  }
+
+  /** Recusa volta 422 (não 401), para não derrubar a sessão. */
+  trocarSenha(dados: TrocarSenha): Promise<void> {
+    return this.http.requisitar<void>('/auth/trocar-senha', { metodo: 'POST', corpo: dados })
   }
 }

@@ -1,17 +1,28 @@
 /** Composição dos provedores da aplicação. */
 
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter } from 'react-router-dom'
 import { useState } from 'react'
 
 import { ProvedorDeDependencias, type Dependencias } from '@/aplicacao/dependencias'
+import { chaves } from '@/aplicacao/hooks/chaves'
 import { ErroDeApi } from '@/infraestrutura/http/erros'
 import { LimiteDeErro } from '@/ui/componentes/LimiteDeErro'
 import { ProvedorDeTema } from '@/ui/hooks/usar-tema'
 import { Rotas } from '@/ui/rotas/rotas'
 
 function criarQueryClient(): QueryClient {
-  return new QueryClient({
+  const cliente: QueryClient = new QueryClient({
+    queryCache: new QueryCache({
+      // A gestão pode redefinir a senha de quem está com o app aberto: a API
+      // passa a responder 403 com a pendência, e reler o usuário faz a barreira
+      // de rotas levar à etapa que falta, em vez de deixar a tela em erro.
+      onError: (erro) => {
+        if (erro instanceof ErroDeApi && erro.pendencia) {
+          void cliente.invalidateQueries({ queryKey: chaves.usuarioAtual })
+        }
+      },
+    }),
     defaultOptions: {
       queries: {
         // Erro de negócio (4xx) não melhora com repetição; falha de rede, sim.
@@ -25,6 +36,7 @@ function criarQueryClient(): QueryClient {
       mutations: { retry: false },
     },
   })
+  return cliente
 }
 
 export function App({ dependencias }: { dependencias?: Dependencias }) {
