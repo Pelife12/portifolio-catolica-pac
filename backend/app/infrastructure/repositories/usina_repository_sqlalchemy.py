@@ -34,3 +34,10 @@ class UsinaRepositorySQLAlchemy(UsinaRepository):
     async def remover(self, usina: Usina) -> None:
         await self._session.delete(usina)
         await self._session.flush()
+
+    async def obter_unica(self) -> Usina | None:
+        # Uma instalação, uma usina: a mais antiga é a da instalação.
+        resultado = await self._session.execute(
+            select(Usina).order_by(Usina.criado_em).limit(1)
+        )
+        return resultado.scalar_one_or_none()

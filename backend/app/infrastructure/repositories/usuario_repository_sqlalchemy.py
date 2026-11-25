@@ -2,10 +2,11 @@
 
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.application.ports.repositorios import UsuarioRepository
+from app.infrastructure.database.models.enums import PapelUsuario
 from app.infrastructure.database.models.usuario import Usuario
 
 
@@ -45,3 +46,19 @@ class UsuarioRepositorySQLAlchemy(UsuarioRepository):
     async def remover(self, usuario: Usuario) -> None:
         await self._session.delete(usuario)
         await self._session.flush()
+
+    async def existe_algum(self) -> bool:
+        resultado = await self._session.execute(select(Usuario.id).limit(1))
+        return resultado.first() is not None
+
+    async def contar_gestores_ativos(self, usina_id: UUID | None) -> int:
+        resultado = await self._session.execute(
+            select(func.count())
+            .select_from(Usuario)
+            .where(
+                Usuario.usina_id == usina_id,
+                Usuario.ativo.is_(True),
+                Usuario.papel.in_([PapelUsuario.GESTOR, PapelUsuario.ADMINISTRADOR]),
+            )
+        )
+        return resultado.scalar_one()

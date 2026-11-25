@@ -19,8 +19,9 @@ if TYPE_CHECKING:
 class Usuario(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     __tablename__ = "usuarios"
 
-    usina_id: Mapped[uuid.UUID] = mapped_column(
-        sa.ForeignKey("usinas.id", ondelete="CASCADE"), nullable=False, index=True
+    # Vazio só para o gestor inicial, antes de cadastrar a usina no primeiro acesso.
+    usina_id: Mapped[uuid.UUID | None] = mapped_column(
+        sa.ForeignKey("usinas.id", ondelete="CASCADE"), nullable=True, index=True
     )
     nome: Mapped[str] = mapped_column(sa.String(150), nullable=False)
     email: Mapped[str] = mapped_column(sa.String(255), nullable=False, unique=True)
@@ -32,5 +33,10 @@ class Usuario(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         default=PapelUsuario.OPERADOR,
     )
     ativo: Mapped[bool] = mapped_column(sa.Boolean, nullable=False, default=True)
+    # Senha provisória (gestor inicial ou definida por um gestor): obriga a troca
+    # no próximo login antes de liberar o sistema.
+    troca_de_senha_obrigatoria: Mapped[bool] = mapped_column(
+        sa.Boolean, nullable=False, default=False, server_default=sa.false()
+    )
 
-    usina: Mapped[Usina] = relationship(back_populates="usuarios")
+    usina: Mapped[Usina | None] = relationship(back_populates="usuarios")

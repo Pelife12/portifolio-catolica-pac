@@ -1,10 +1,19 @@
 """Resíduo compostável: catálogo agronômico (base de conhecimento do traço).
 
+Ciclo de vida (gestão pelo gestor da usina):
+- ativo: aparece na montagem de leiras;
+- inativo (ativo = falso): some da montagem, pode ser reativado;
+- na lixeira (excluido_em preenchido): fora de tudo, pode ser restaurado ao
+  estado anterior ou excluído de vez. A exclusão definitiva não apaga o
+  histórico, porque cada leira guarda a cópia dos valores do resíduo.
+
 Cada resíduo carrega os parâmetros necessários para o cálculo de traço (RF01):
 o percentual de carbono e de nitrogênio (base seca) e o teor de umidade. A
 partir das massas informadas na montagem da leira, o motor calcula a relação
 C/N e a umidade resultantes da mistura.
 """
+
+from datetime import datetime
 
 import sqlalchemy as sa
 from sqlalchemy.orm import Mapped, mapped_column
@@ -28,6 +37,8 @@ class Residuo(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     # Umidade típica do resíduo (% da massa úmida).
     teor_umidade_percentual: Mapped[float] = mapped_column(sa.Numeric(5, 2), nullable=False)
     ativo: Mapped[bool] = mapped_column(sa.Boolean, nullable=False, default=True)
+    # Lixeira: preenchido quando o gestor exclui; restaurar volta a nulo.
+    excluido_em: Mapped[datetime | None] = mapped_column(sa.DateTime(timezone=True))
 
     __table_args__ = (
         sa.CheckConstraint(

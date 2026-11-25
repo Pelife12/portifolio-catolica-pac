@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from decimal import Decimal
+from enum import Enum
 from uuid import UUID
 
 from app.infrastructure.database.models.afericao import Afericao
@@ -20,6 +21,16 @@ from app.infrastructure.database.models.leira_residuo import LeiraResiduo
 from app.infrastructure.database.models.residuo import Residuo
 from app.infrastructure.database.models.usina import Usina
 from app.infrastructure.database.models.usuario import Usuario
+
+
+class SituacaoDoResiduo(str, Enum):
+    """Filtro da listagem de resíduos."""
+
+    ATIVOS = "ativos"
+    INATIVOS = "inativos"
+    LIXEIRA = "lixeira"
+    # Ativos e inativos: tudo o que não está na lixeira.
+    TODOS = "todos"
 
 
 class UsinaRepository(ABC):
@@ -37,6 +48,10 @@ class UsinaRepository(ABC):
 
     @abstractmethod
     async def remover(self, usina: Usina) -> None: ...
+
+    @abstractmethod
+    async def obter_unica(self) -> Usina | None:
+        """A usina da instalação (o SERCO atende uma única usina)."""
 
 
 class UsuarioRepository(ABC):
@@ -59,6 +74,14 @@ class UsuarioRepository(ABC):
 
     @abstractmethod
     async def remover(self, usuario: Usuario) -> None: ...
+
+    @abstractmethod
+    async def existe_algum(self) -> bool:
+        """Se há qualquer usuário cadastrado (decide a criação do gestor inicial)."""
+
+    @abstractmethod
+    async def contar_gestores_ativos(self, usina_id: UUID | None) -> int:
+        """Gestores e administradores ativos da usina (a usina nunca fica sem dono)."""
 
 
 class AfericaoRepository(ABC):
@@ -117,7 +140,16 @@ class ResiduoRepository(ABC):
     async def obter_por_nome(self, nome: str) -> Residuo | None: ...
 
     @abstractmethod
-    async def listar(self, limite: int, deslocamento: int) -> list[Residuo]: ...
+    async def listar(
+        self, situacao: SituacaoDoResiduo, limite: int, deslocamento: int
+    ) -> list[Residuo]: ...
+
+    @abstractmethod
+    async def atualizar(self, residuo: Residuo) -> Residuo: ...
+
+    @abstractmethod
+    async def remover(self, residuo: Residuo) -> None:
+        """Exclusão definitiva (só para itens já na lixeira)."""
 
 
 class LeiraResiduoRepository(ABC):
@@ -126,9 +158,10 @@ class LeiraResiduoRepository(ABC):
 
     @abstractmethod
     async def substituir_composicao(
-        self, leira_id: UUID, componentes: list[tuple[UUID, Decimal]]
+        self, leira_id: UUID, componentes: list[tuple[Residuo, Decimal]]
     ) -> list[LeiraResiduo]:
-        """Substitui toda a composição da leira pela lista (residuo_id, massa_kg)."""
+        """Substitui a composição pela lista (resíduo, massa_kg), copiando os
+        valores atuais de cada resíduo para o histórico da leira."""
 
 
 class LeiraRepository(ABC):
