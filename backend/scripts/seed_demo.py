@@ -22,7 +22,9 @@ dados semeados — não são escritos à mão.
 Uso (dentro do container, depois das migrations):
     docker compose exec api python -m scripts.seed_demo
 
-Idempotente: se a usina de demonstração já existir, nada é feito.
+Só roda numa instalação sem usina (o SERCO atende uma usina só): se já houver
+qualquer usina, nada é feito. O gestor inicial do .env, se existir, passa a
+pertencer à usina de demonstração.
 """
 
 import asyncio
@@ -30,8 +32,9 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
-from sqlalchemy import select, text
+from sqlalchemy import select, text, update
 
+from app.application.catalogo_de_residuos import CATALOGO_PADRAO
 from app.application.services.motor_de_alertas_service import (
     MotorDeAlertasService,
     parametros_do_motor,
@@ -55,7 +58,6 @@ from app.infrastructure.repositories.leira_repository_sqlalchemy import (
     LeiraRepositorySQLAlchemy,
 )
 from app.infrastructure.security.hash_bcrypt import HashDeSenhaBcrypt
-from scripts.seed_residuos import semear as semear_residuos
 
 NOME_DA_USINA = "Usina Vale Verde (demonstração)"
 
@@ -108,13 +110,14 @@ MISTURA = [
 
 
 async def semear() -> None:
-    await semear_residuos()
-
     async with SessionLocal() as session:
-        if (
-            await session.execute(select(Usina).where(Usina.nome == NOME_DA_USINA))
-        ).scalar_one_or_none() is not None:
-            print("Usina de demonstração já existe. Nada a fazer.")
+        # O SERCO atende uma usina por instalação: com qualquer usina já
+        # cadastrada (de demonstração ou real), o script não faz nada.
+        existente = (
+            await session.execute(select(Usina).order_by(Usina.criado_em).limit(1))
+        ).scalar_one_or_none()
+        if existente is not None:
+            print(f"A instalação já tem usina ({existente.nome}). Nada a fazer.")
             return
 
         # Só nesta transação: permite gravar o histórico de dias atrás (ver docstring).
@@ -122,6 +125,28 @@ async def semear() -> None:
 
         usina = Usina(nome=NOME_DA_USINA, latitude=LATITUDE, longitude=LONGITUDE)
         session.add(usina)
+        await session.flush()
+
+        # O gestor inicial (criado pelo .env, ainda sem usina) passa a pertencer a ela.
+        await session.execute(
+            update(Usuario).where(Usuario.usina_id.is_(None)).values(usina_id=usina.id)
+        )
+
+        # Catálogo padrão completo, como se o gestor tivesse aceitado todos no
+        # primeiro acesso (sem duplicar resíduos que já existam pelo nome).
+        nomes_existentes = set((await session.execute(select(Residuo.nome))).scalars())
+        for padrao in CATALOGO_PADRAO:
+            if padrao.nome not in nomes_existentes:
+                session.add(
+                    Residuo(
+                        nome=padrao.nome,
+                        categoria=padrao.categoria,
+                        percentual_carbono=padrao.percentual_carbono,
+                        percentual_nitrogenio=padrao.percentual_nitrogenio,
+                        teor_umidade_percentual=padrao.teor_umidade_percentual,
+                        ativo=True,
+                    )
+                )
         await session.flush()
 
         hash_de_senha = HashDeSenhaBcrypt()
@@ -181,9 +206,18 @@ async def semear() -> None:
             leiras.append(leira)
 
             for nome, massa in MISTURA:
+                residuo = residuos[nome]
                 session.add(
                     LeiraResiduo(
-                        leira_id=leira.id, residuo_id=residuos[nome].id, massa_kg=Decimal(massa)
+                        leira_id=leira.id,
+                        residuo_id=residuo.id,
+                        massa_kg=Decimal(massa),
+                        # Cópia do resíduo no momento da montagem (histórico).
+                        residuo_nome=residuo.nome,
+                        residuo_categoria=residuo.categoria,
+                        percentual_carbono=residuo.percentual_carbono,
+                        percentual_nitrogenio=residuo.percentual_nitrogenio,
+                        teor_umidade_percentual=residuo.teor_umidade_percentual,
                     )
                 )
             for horas, temperatura in leituras:

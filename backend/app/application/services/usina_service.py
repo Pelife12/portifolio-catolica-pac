@@ -1,49 +1,54 @@
-"""Casos de uso de Usina (CRUD)."""
+"""Casos de uso da Usina: consulta e edição da usina da instalação.
 
-from uuid import UUID
+O cadastro acontece uma única vez, no primeiro acesso (PrimeiroAcessoService);
+não há exclusão. Aqui ficam a leitura, para todos, e a edição, para a gestão.
+"""
 
-from app.application.dto.usina import UsinaAtualizar, UsinaCriar, UsinaResponse
-from app.application.ports.repositorios import UsinaRepository
+from app.application.dto.usina import UsinaAtualizar, UsinaResponse
+from app.application.permissoes import exigir_gestao
+from app.application.ports.repositorios import AuditoriaRepository, UsinaRepository
+from app.application.services.auditoria import registrar, valores_auditaveis
 from app.domain.exceptions import RecursoNaoEncontrado
+from app.domain.services.cnpj import normalizar_cnpj
+from app.infrastructure.database.models.enums import AcaoAuditoria
 from app.infrastructure.database.models.usina import Usina
+from app.infrastructure.database.models.usuario import Usuario
 
 
 class UsinaService:
-    def __init__(self, usina_repo: UsinaRepository) -> None:
+    def __init__(
+        self, usina_repo: UsinaRepository, auditoria_repo: AuditoriaRepository
+    ) -> None:
         self._repo = usina_repo
+        self._auditoria_repo = auditoria_repo
 
-    async def criar(self, dados: UsinaCriar) -> UsinaResponse:
-        usina = Usina(
-            nome=dados.nome,
-            cnpj=dados.cnpj,
-            endereco=dados.endereco,
-            latitude=dados.latitude,
-            longitude=dados.longitude,
-        )
-        usina = await self._repo.adicionar(usina)
-        return UsinaResponse.model_validate(usina)
+    async def obter(self) -> UsinaResponse:
+        return UsinaResponse.model_validate(await self._obter_ou_falhar())
 
-    async def listar(self, limite: int, deslocamento: int) -> list[UsinaResponse]:
-        usinas = await self._repo.listar(limite, deslocamento)
-        return [UsinaResponse.model_validate(u) for u in usinas]
+    async def atualizar(self, dados: UsinaAtualizar, por: Usuario) -> UsinaResponse:
+        exigir_gestao(por.papel)
+        usina = await self._obter_ou_falhar()
+        alteracoes = dados.model_dump(exclude_unset=True)
+        if alteracoes.get("cnpj"):
+            alteracoes["cnpj"] = normalizar_cnpj(alteracoes["cnpj"])
 
-    async def obter(self, usina_id: UUID) -> UsinaResponse:
-        return UsinaResponse.model_validate(await self._obter_ou_falhar(usina_id))
-
-    async def atualizar(self, usina_id: UUID, dados: UsinaAtualizar) -> UsinaResponse:
-        usina = await self._obter_ou_falhar(usina_id)
-        # exclude_unset: aplica só os campos enviados (PATCH parcial).
-        for campo, valor in dados.model_dump(exclude_unset=True).items():
+        antes = {campo: getattr(usina, campo) for campo in alteracoes}
+        for campo, valor in alteracoes.items():
             setattr(usina, campo, valor)
         usina = await self._repo.atualizar(usina)
+
+        await registrar(
+            self._auditoria_repo,
+            por.id,
+            AcaoAuditoria.ATUALIZAR,
+            "usina",
+            usina.id,
+            {"antes": valores_auditaveis(antes), "depois": valores_auditaveis(alteracoes)},
+        )
         return UsinaResponse.model_validate(usina)
 
-    async def remover(self, usina_id: UUID) -> None:
-        usina = await self._obter_ou_falhar(usina_id)
-        await self._repo.remover(usina)
-
-    async def _obter_ou_falhar(self, usina_id: UUID) -> Usina:
-        usina = await self._repo.obter_por_id(usina_id)
+    async def _obter_ou_falhar(self) -> Usina:
+        usina = await self._repo.obter_unica()
         if usina is None:
-            raise RecursoNaoEncontrado("Usina não encontrada.")
+            raise RecursoNaoEncontrado("A usina ainda não foi cadastrada.")
         return usina

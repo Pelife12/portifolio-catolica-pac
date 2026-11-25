@@ -4,7 +4,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Query, Response, status
 
-from app.api.deps import AfericaoServiceDep, MotorServiceDep, UsuarioAtualDep
+from app.api.deps import AfericaoServiceDep, MotorServiceDep, UsuarioLiberadoDep
 from app.application.dto.afericao import AfericaoCriar, AfericaoResponse
 
 router = APIRouter(prefix="/afericoes", tags=["Aferições"])
@@ -15,7 +15,7 @@ async def registrar_afericao(
     dados: AfericaoCriar,
     servico: AfericaoServiceDep,
     motor: MotorServiceDep,
-    usuario_atual: UsuarioAtualDep,
+    usuario_atual: UsuarioLiberadoDep,
     response: Response,
 ) -> AfericaoResponse:
     # O usuário vem do token (RNF01), nunca do corpo da requisição.
@@ -31,7 +31,7 @@ async def registrar_afericao(
 @router.get("", response_model=list[AfericaoResponse])
 async def listar_afericoes(
     servico: AfericaoServiceDep,
-    _: UsuarioAtualDep,
+    _: UsuarioLiberadoDep,
     leira_id: UUID | None = Query(default=None),
     limite: int = Query(default=100, ge=1, le=500),
     deslocamento: int = Query(default=0, ge=0),
@@ -41,6 +41,6 @@ async def listar_afericoes(
 
 @router.get("/{afericao_id}", response_model=AfericaoResponse)
 async def obter_afericao(
-    afericao_id: UUID, servico: AfericaoServiceDep, _: UsuarioAtualDep
+    afericao_id: UUID, servico: AfericaoServiceDep, _: UsuarioLiberadoDep
 ) -> AfericaoResponse:
     return await servico.obter(afericao_id)

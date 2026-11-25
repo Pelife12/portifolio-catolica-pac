@@ -6,6 +6,10 @@ set -e
 echo "Aplicando migrations (alembic upgrade head)..."
 alembic upgrade head
 
+# Banco sem usuários: cria o gestor inicial a partir do .env. Falha aqui não
+# impede a API de subir; a mensagem no log diz o que configurar.
+python -m scripts.garantir_gestor_inicial || true
+
 # --reload só em desenvolvimento: em homologação o código não muda em execução
 # e o reloader só consumiria recursos.
 if [ "${AMBIENTE:-desenvolvimento}" = "desenvolvimento" ]; then

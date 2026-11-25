@@ -45,6 +45,12 @@ class Settings(BaseSettings):
     # Queda considerada "brusca" entre duas aferições consecutivas (RF03).
     queda_brusca_delta_celsius: float = Field(default=10.0)
 
+    # Gestor inicial: criado só quando o banco não tem nenhum usuário. A senha é
+    # provisória (troca obrigatória no primeiro login).
+    serco_gestor_email: str | None = Field(default=None)
+    serco_gestor_senha: str | None = Field(default=None)
+    serco_gestor_nome: str = Field(default="Gestor da usina")
+
     # RNF02: teto de tempo de resposta; acima dele a requisição é registrada no log.
     teto_tempo_resposta_ms: int = Field(default=2000)
 

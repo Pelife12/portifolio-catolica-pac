@@ -29,8 +29,13 @@ class ResultadoTracoResponse(BaseModel):
 
 
 class ComposicaoItemResponse(BaseModel):
-    """Um item da composição salva de uma leira."""
+    """Um item da composição salva de uma leira, com os valores do resíduo no
+    momento da montagem (a cópia guardada na leira, não o cadastro atual)."""
 
-    residuo_id: UUID
+    # Nulo se o resíduo foi excluído de vez; nome e valores continuam na cópia.
+    residuo_id: UUID | None
     residuo_nome: str
     massa_kg: Decimal
+    percentual_carbono: Decimal
+    percentual_nitrogenio: Decimal
+    teor_umidade_percentual: Decimal

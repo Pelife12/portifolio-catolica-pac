@@ -8,6 +8,7 @@ from app.api.v1.routes import (
     auth,
     laudos,
     leiras,
+    primeiro_acesso,
     residuos,
     saude,
     traco,
@@ -18,6 +19,7 @@ from app.api.v1.routes import (
 api_router = APIRouter(prefix="/api/v1")
 api_router.include_router(saude.router)
 api_router.include_router(auth.router)
+api_router.include_router(primeiro_acesso.router)
 api_router.include_router(usinas.router)
 api_router.include_router(usuarios.router)
 api_router.include_router(residuos.router)

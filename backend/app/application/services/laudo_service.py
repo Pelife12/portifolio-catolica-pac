@@ -27,7 +27,6 @@ from app.application.ports.repositorios import (
     AuditoriaRepository,
     LeiraRepository,
     LeiraResiduoRepository,
-    ResiduoRepository,
     UsinaRepository,
     UsuarioRepository,
 )
@@ -52,7 +51,6 @@ class LaudoService:
         afericao_repo: AfericaoRepository,
         alerta_repo: AlertaRepository,
         leira_residuo_repo: LeiraResiduoRepository,
-        residuo_repo: ResiduoRepository,
         auditoria_repo: AuditoriaRepository,
         gerador: GeradorDeLaudo,
         parametros: ParametrosDoMotor,
@@ -63,7 +61,6 @@ class LaudoService:
         self._afericao_repo = afericao_repo
         self._alerta_repo = alerta_repo
         self._leira_residuo_repo = leira_residuo_repo
-        self._residuo_repo = residuo_repo
         self._auditoria_repo = auditoria_repo
         self._gerador = gerador
         self._parametros = parametros
@@ -91,13 +88,9 @@ class LaudoService:
             key=lambda afericao: (afericao.registrado_em, str(afericao.id)),
         )
         alertas = await self._alerta_repo.listar(leira_id, None, _LIMITE_HISTORICO, 0)
+        # A composição já traz a cópia dos resíduos usados na montagem: o laudo
+        # mostra o que foi misturado, mesmo que o cadastro tenha mudado depois.
         composicao = await self._leira_residuo_repo.listar_por_leira(leira_id)
-        residuos = {
-            residuo.id: residuo
-            for residuo in await self._residuo_repo.obter_por_ids(
-                [item.residuo_id for item in composicao]
-            )
-        }
         operadores = await self._nomes_dos_operadores({a.usuario_id for a in afericoes})
 
         agora = datetime.now(UTC)
@@ -134,12 +127,7 @@ class LaudoService:
             prazo_termofilico_horas=self._parametros.prazo_termofilico_horas,
             conclusao=conclusao,
             composicao=[
-                ItemDaComposicaoDoLaudo(
-                    residuo=residuos[item.residuo_id].nome
-                    if item.residuo_id in residuos
-                    else "Resíduo removido",
-                    massa_kg=item.massa_kg,
-                )
+                ItemDaComposicaoDoLaudo(residuo=item.residuo_nome, massa_kg=item.massa_kg)
                 for item in composicao
             ],
             afericoes=[

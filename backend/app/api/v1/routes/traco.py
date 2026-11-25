@@ -10,7 +10,7 @@ from uuid import UUID
 
 from fastapi import APIRouter
 
-from app.api.deps import TracoServiceDep, UsuarioAtualDep
+from app.api.deps import TracoServiceDep, UsuarioLiberadoDep
 from app.application.dto.leira import LeiraResponse
 from app.application.dto.traco import (
     ComposicaoItemResponse,
@@ -23,7 +23,7 @@ router = APIRouter(tags=["Traço"])
 
 @router.post("/calculos/traco", response_model=ResultadoTracoResponse)
 async def calcular_traco(
-    dados: ComposicaoRequest, servico: TracoServiceDep, _: UsuarioAtualDep
+    dados: ComposicaoRequest, servico: TracoServiceDep, _: UsuarioLiberadoDep
 ) -> ResultadoTracoResponse:
     return await servico.calcular(dados.itens)
 
@@ -33,7 +33,7 @@ async def definir_composicao(
     leira_id: UUID,
     dados: ComposicaoRequest,
     servico: TracoServiceDep,
-    _: UsuarioAtualDep,
+    _: UsuarioLiberadoDep,
 ) -> LeiraResponse:
     return await servico.definir_composicao(leira_id, dados.itens)
 
@@ -42,6 +42,6 @@ async def definir_composicao(
     "/leiras/{leira_id}/composicao", response_model=list[ComposicaoItemResponse]
 )
 async def listar_composicao(
-    leira_id: UUID, servico: TracoServiceDep, _: UsuarioAtualDep
+    leira_id: UUID, servico: TracoServiceDep, _: UsuarioLiberadoDep
 ) -> list[ComposicaoItemResponse]:
     return await servico.listar_composicao(leira_id)

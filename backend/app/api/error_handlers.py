@@ -6,6 +6,7 @@ trava de 24h, uma unique) ou um erro inesperado. O PWA depende disso para
 decidir se uma coleta da fila é recusada de vez ou se vale tentar de novo.
 """
 
+import json
 import logging
 
 from fastapi import FastAPI, Request, status
@@ -14,6 +15,7 @@ from sqlalchemy.exc import DBAPIError, InterfaceError, OperationalError
 
 from app.domain.exceptions import (
     AcessoNegado,
+    ConfiguracaoPendente,
     CredenciaisInvalidas,
     EntidadeDuplicada,
     ErroDeDominio,
@@ -64,6 +66,11 @@ def _corpo(codigo: int, erro: str, mensagem: str, cabecalhos=None) -> JSONRespon
     )
 
 
+def _corpo_com(resposta: JSONResponse, **extras) -> JSONResponse:
+    conteudo = {**json.loads(resposta.body), **extras}
+    return JSONResponse(status_code=resposta.status_code, content=conteudo)
+
+
 def _sqlstate(exc: DBAPIError) -> str | None:
     """SQLSTATE do erro original; o asyncpg o expõe na exceção encadeada."""
     origem = exc.orig
@@ -81,7 +88,11 @@ def registrar_error_handlers(app: FastAPI) -> None:
         cabecalhos = (
             {"WWW-Authenticate": "Bearer"} if codigo == status.HTTP_401_UNAUTHORIZED else None
         )
-        return _corpo(codigo, type(exc).__name__, exc.mensagem, cabecalhos)
+        resposta = _corpo(codigo, type(exc).__name__, exc.mensagem, cabecalhos)
+        if isinstance(exc, ConfiguracaoPendente):
+            # Diz qual passo do primeiro acesso falta (troca_de_senha ou usina).
+            return _corpo_com(resposta, pendencia=exc.pendencia)
+        return resposta
 
     @app.exception_handler(DBAPIError)
     async def tratar_erro_do_banco(requisicao: Request, exc: DBAPIError) -> JSONResponse:

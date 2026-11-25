@@ -49,10 +49,11 @@ class TracoService:
         if leira is None:
             raise RecursoNaoEncontrado("Leira não encontrada.")
 
-        resultado = await self._calcular_traco(itens)
+        resultado, residuos = await self._calcular_traco_com_residuos(itens)
 
+        # Grava a cópia dos valores atuais de cada resíduo (histórico imutável).
         await self._leira_residuo_repo.substituir_composicao(
-            leira_id, [(item.residuo_id, item.massa_kg) for item in itens]
+            leira_id, [(residuos[item.residuo_id], item.massa_kg) for item in itens]
         )
 
         # Grava o traço inicial na leira (RF01: "no momento da criação da leira").
@@ -68,22 +69,29 @@ class TracoService:
         if leira is None:
             raise RecursoNaoEncontrado("Leira não encontrada.")
 
+        # Lê da cópia guardada na leira, não do cadastro atual do resíduo: a
+        # composição mostra os valores usados na montagem, mesmo após edições.
         itens = await self._leira_residuo_repo.listar_por_leira(leira_id)
-        residuos = {
-            r.id: r
-            for r in await self._residuo_repo.obter_por_ids([i.residuo_id for i in itens])
-        }
         return [
             ComposicaoItemResponse(
                 residuo_id=item.residuo_id,
-                residuo_nome=residuos[item.residuo_id].nome,
+                residuo_nome=item.residuo_nome,
                 massa_kg=item.massa_kg,
+                percentual_carbono=item.percentual_carbono,
+                percentual_nitrogenio=item.percentual_nitrogenio,
+                teor_umidade_percentual=item.teor_umidade_percentual,
             )
             for item in itens
         ]
 
     # ------------------------------------------------------------------
     async def _calcular_traco(self, itens: list[ItemComposicao]) -> ResultadoDoTraco:
+        resultado, _ = await self._calcular_traco_com_residuos(itens)
+        return resultado
+
+    async def _calcular_traco_com_residuos(
+        self, itens: list[ItemComposicao]
+    ) -> tuple[ResultadoDoTraco, dict[UUID, Residuo]]:
         ids = [item.residuo_id for item in itens]
         if len(set(ids)) != len(ids):
             raise RegraDeNegocioViolada(
@@ -100,10 +108,14 @@ class TracoService:
         componentes = [
             self._para_componente(residuos[item.residuo_id], item) for item in itens
         ]
-        return calcular_traco(componentes)
+        return calcular_traco(componentes), residuos
 
     @staticmethod
     def _para_componente(residuo: Residuo, item: ItemComposicao) -> ComponenteDaMistura:
+        if residuo.excluido_em is not None:
+            raise RegraDeNegocioViolada(
+                f"O resíduo '{residuo.nome}' está na lixeira e não pode ser usado."
+            )
         if not residuo.ativo:
             raise RegraDeNegocioViolada(
                 f"O resíduo '{residuo.nome}' está inativo e não pode ser usado."

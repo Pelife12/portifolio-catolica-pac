@@ -7,17 +7,29 @@ entregas seguintes; aqui cobrimos o ciclo de vida básico do cadastro.
 from uuid import UUID
 
 from app.application.dto.leira import LeiraAtualizar, LeiraCriar, LeiraResponse
-from app.application.ports.repositorios import LeiraRepository, UsinaRepository
-from app.domain.exceptions import EntidadeDuplicada, RecursoNaoEncontrado
+from app.application.ports.repositorios import (
+    AfericaoRepository,
+    LeiraRepository,
+    UsinaRepository,
+)
+from app.domain.exceptions import (
+    EntidadeDuplicada,
+    RecursoNaoEncontrado,
+    RegraDeNegocioViolada,
+)
 from app.infrastructure.database.models.leira import Leira
 
 
 class LeiraService:
     def __init__(
-        self, leira_repo: LeiraRepository, usina_repo: UsinaRepository
+        self,
+        leira_repo: LeiraRepository,
+        usina_repo: UsinaRepository,
+        afericao_repo: AfericaoRepository,
     ) -> None:
         self._repo = leira_repo
         self._usina_repo = usina_repo
+        self._afericao_repo = afericao_repo
 
     async def criar(self, dados: LeiraCriar, criado_por_id: UUID) -> LeiraResponse:
         if await self._usina_repo.obter_por_id(dados.usina_id) is None:
@@ -68,6 +80,13 @@ class LeiraService:
 
     async def remover(self, leira_id: UUID) -> None:
         leira = await self._obter_ou_falhar(leira_id)
+        # Leira com coletas é histórico de auditoria (RNF01): apagá-la levaria as
+        # aferições junto. Cadastro errado e ainda sem coletas pode ser excluído.
+        if await self._afericao_repo.listar(leira_id, 1, 0):
+            raise RegraDeNegocioViolada(
+                "Esta leira já tem aferições e não pode ser excluída. "
+                "Encerre a leira para tirá-la do acompanhamento."
+            )
         await self._repo.remover(leira)
 
     async def _obter_ou_falhar(self, leira_id: UUID) -> Leira:

@@ -2,12 +2,12 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, status
 from fastapi.security import OAuth2PasswordRequestForm
 
-from app.api.deps import AutenticacaoServiceDep, UsuarioAtualDep
+from app.api.deps import AutenticacaoServiceDep, ContaServiceDep, UsuarioAtualDep
 from app.application.dto.autenticacao import TokenResponse
-from app.application.dto.usuario import UsuarioResponse
+from app.application.dto.usuario import TrocarSenha, UsuarioResponse
 
 router = APIRouter(prefix="/auth", tags=["Autenticação"])
 
@@ -24,3 +24,15 @@ async def login(
 @router.get("/eu", response_model=UsuarioResponse, summary="Dados do usuário autenticado")
 async def usuario_autenticado(usuario_atual: UsuarioAtualDep) -> UsuarioResponse:
     return UsuarioResponse.model_validate(usuario_atual)
+
+
+@router.post(
+    "/trocar-senha",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Troca a própria senha (obrigatória no primeiro login)",
+)
+async def trocar_senha(
+    dados: TrocarSenha, servico: ContaServiceDep, usuario_atual: UsuarioAtualDep
+) -> None:
+    # Usuário só autenticado, não "liberado": é daqui que sai quem tem senha provisória.
+    await servico.trocar_senha(usuario_atual, dados)

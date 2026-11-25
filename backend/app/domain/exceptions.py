@@ -57,3 +57,16 @@ class AcessoNegado(ErroDeDominio):
     """Usuário autenticado, mas sem permissão para a operação."""
 
     mensagem_padrao = "Acesso negado para esta operação."
+
+
+class ConfiguracaoPendente(AcessoNegado):
+    """O usuário ainda não concluiu o primeiro acesso (troca de senha ou usina).
+
+    `pendencia` diz qual passo falta, para o app levar direto a ele.
+    """
+
+    mensagem_padrao = "Conclua o primeiro acesso antes de usar o sistema."
+
+    def __init__(self, pendencia: str, mensagem: str | None = None) -> None:
+        self.pendencia = pendencia
+        super().__init__(mensagem)

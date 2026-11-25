@@ -4,7 +4,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Response
 
-from app.api.deps import LaudoServiceDep, UsuarioAtualDep
+from app.api.deps import LaudoServiceDep, UsuarioLiberadoDep
 
 router = APIRouter(tags=["Laudos"])
 
@@ -16,7 +16,7 @@ router = APIRouter(tags=["Laudos"])
     responses={200: {"content": {"application/pdf": {}}}},
 )
 async def emitir_laudo(
-    leira_id: UUID, servico: LaudoServiceDep, usuario_atual: UsuarioAtualDep
+    leira_id: UUID, servico: LaudoServiceDep, usuario_atual: UsuarioLiberadoDep
 ) -> Response:
     # O emissor vem do token e fica registrado no laudo e no audit_log (RNF01).
     laudo = await servico.emitir(

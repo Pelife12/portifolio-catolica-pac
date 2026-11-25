@@ -11,6 +11,7 @@ from fastapi import Depends
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.application.permissoes import exigir_gestao
 from app.application.ports.relatorios import GeradorDeLaudo
 from app.application.ports.repositorios import (
     AfericaoRepository,
@@ -26,18 +27,20 @@ from app.application.ports.seguranca import GeradorDeToken, HashDeSenha
 from app.application.services.afericao_service import AfericaoService
 from app.application.services.alerta_service import AlertaService
 from app.application.services.autenticacao_service import AutenticacaoService
+from app.application.services.conta_service import ContaService
 from app.application.services.laudo_service import LaudoService
 from app.application.services.leira_service import LeiraService
 from app.application.services.motor_de_alertas_service import (
     MotorDeAlertasService,
     parametros_do_motor,
 )
+from app.application.services.primeiro_acesso_service import PrimeiroAcessoService
 from app.application.services.residuo_service import ResiduoService
 from app.application.services.traco_service import TracoService
 from app.application.services.usina_service import UsinaService
 from app.application.services.usuario_service import UsuarioService
 from app.application.use_cases.verificar_saude import VerificarSaudeUseCase
-from app.domain.exceptions import AcessoNegado, NaoAutenticado
+from app.domain.exceptions import AcessoNegado, ConfiguracaoPendente, NaoAutenticado
 from app.domain.repositories.verificador_de_saude import VerificadorDeSaudeDoBanco
 from app.infrastructure.config.settings import Settings, get_settings
 from app.infrastructure.database.models.usuario import Usuario
@@ -185,22 +188,43 @@ def get_autenticacao_service(
     return AutenticacaoService(usuario_repo, hash_senha, gerador)
 
 
-def get_usina_service(usina_repo: UsinaRepoDep) -> UsinaService:
-    return UsinaService(usina_repo)
+def get_usina_service(
+    usina_repo: UsinaRepoDep, auditoria_repo: AuditoriaRepoDep
+) -> UsinaService:
+    return UsinaService(usina_repo, auditoria_repo)
 
 
 def get_usuario_service(
-    usuario_repo: UsuarioRepoDep, usina_repo: UsinaRepoDep, hash_senha: HashDep
+    usuario_repo: UsuarioRepoDep, auditoria_repo: AuditoriaRepoDep, hash_senha: HashDep
 ) -> UsuarioService:
-    return UsuarioService(usuario_repo, usina_repo, hash_senha)
+    return UsuarioService(usuario_repo, auditoria_repo, hash_senha)
 
 
-def get_leira_service(leira_repo: LeiraRepoDep, usina_repo: UsinaRepoDep) -> LeiraService:
-    return LeiraService(leira_repo, usina_repo)
+def get_conta_service(
+    usuario_repo: UsuarioRepoDep, auditoria_repo: AuditoriaRepoDep, hash_senha: HashDep
+) -> ContaService:
+    return ContaService(usuario_repo, auditoria_repo, hash_senha)
 
 
-def get_residuo_service(residuo_repo: ResiduoRepoDep) -> ResiduoService:
-    return ResiduoService(residuo_repo)
+def get_primeiro_acesso_service(
+    usuario_repo: UsuarioRepoDep,
+    usina_repo: UsinaRepoDep,
+    residuo_repo: ResiduoRepoDep,
+    auditoria_repo: AuditoriaRepoDep,
+) -> PrimeiroAcessoService:
+    return PrimeiroAcessoService(usuario_repo, usina_repo, residuo_repo, auditoria_repo)
+
+
+def get_leira_service(
+    leira_repo: LeiraRepoDep, usina_repo: UsinaRepoDep, afericao_repo: AfericaoRepoDep
+) -> LeiraService:
+    return LeiraService(leira_repo, usina_repo, afericao_repo)
+
+
+def get_residuo_service(
+    residuo_repo: ResiduoRepoDep, auditoria_repo: AuditoriaRepoDep
+) -> ResiduoService:
+    return ResiduoService(residuo_repo, auditoria_repo)
 
 
 def get_traco_service(
@@ -248,7 +272,6 @@ def get_laudo_service(
     afericao_repo: AfericaoRepoDep,
     alerta_repo: AlertaRepoDep,
     leira_residuo_repo: LeiraResiduoRepoDep,
-    residuo_repo: ResiduoRepoDep,
     auditoria_repo: AuditoriaRepoDep,
     gerador: GeradorDeLaudoDep,
     settings: SettingsDep,
@@ -260,7 +283,6 @@ def get_laudo_service(
         afericao_repo,
         alerta_repo,
         leira_residuo_repo,
-        residuo_repo,
         auditoria_repo,
         gerador,
         # Mesmos parâmetros do motor: o laudo não pode usar outra régua.
@@ -275,6 +297,8 @@ def get_laudo_service(
 AutenticacaoServiceDep = Annotated[AutenticacaoService, Depends(get_autenticacao_service)]
 UsinaServiceDep = Annotated[UsinaService, Depends(get_usina_service)]
 UsuarioServiceDep = Annotated[UsuarioService, Depends(get_usuario_service)]
+ContaServiceDep = Annotated[ContaService, Depends(get_conta_service)]
+PrimeiroAcessoServiceDep = Annotated[PrimeiroAcessoService, Depends(get_primeiro_acesso_service)]
 LeiraServiceDep = Annotated[LeiraService, Depends(get_leira_service)]
 ResiduoServiceDep = Annotated[ResiduoService, Depends(get_residuo_service)]
 TracoServiceDep = Annotated[TracoService, Depends(get_traco_service)]
@@ -301,3 +325,30 @@ async def get_usuario_atual(
 
 
 UsuarioAtualDep = Annotated[Usuario, Depends(get_usuario_atual)]
+
+
+async def get_usuario_liberado(usuario: UsuarioAtualDep) -> Usuario:
+    """Usuário que já concluiu o primeiro acesso: senha própria e usina definida.
+
+    Guarda de todas as rotas de negócio. Enquanto falta um passo, a API recusa
+    com a pendência no corpo, e o app leva o usuário direto a ela.
+    """
+    if usuario.troca_de_senha_obrigatoria:
+        raise ConfiguracaoPendente(
+            "troca_de_senha", "Troque a senha provisória para continuar."
+        )
+    if usuario.usina_id is None:
+        raise ConfiguracaoPendente("usina", "Cadastre a usina para continuar.")
+    return usuario
+
+
+UsuarioLiberadoDep = Annotated[Usuario, Depends(get_usuario_liberado)]
+
+
+async def get_gestor(usuario: UsuarioLiberadoDep) -> Usuario:
+    """Gestor ou administrador liberado: guarda das rotas de gestão."""
+    exigir_gestao(usuario.papel)
+    return usuario
+
+
+GestorDep = Annotated[Usuario, Depends(get_gestor)]

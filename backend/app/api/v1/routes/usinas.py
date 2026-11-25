@@ -1,48 +1,24 @@
-"""Rotas de CRUD de Usinas (todas exigem autenticação)."""
+"""Rotas da usina da instalação (o SERCO atende uma única usina).
 
-from uuid import UUID
+O cadastro acontece no primeiro acesso (/primeiro-acesso/usina); aqui ficam a
+consulta, para todos, e a edição, para a gestão. Não há exclusão.
+"""
 
-from fastapi import APIRouter, Query, status
+from fastapi import APIRouter
 
-from app.api.deps import UsinaServiceDep, UsuarioAtualDep
-from app.application.dto.usina import UsinaAtualizar, UsinaCriar, UsinaResponse
+from app.api.deps import GestorDep, UsinaServiceDep, UsuarioLiberadoDep
+from app.application.dto.usina import UsinaAtualizar, UsinaResponse
 
-router = APIRouter(prefix="/usinas", tags=["Usinas"])
-
-
-@router.post("", response_model=UsinaResponse, status_code=status.HTTP_201_CREATED)
-async def criar_usina(
-    dados: UsinaCriar, servico: UsinaServiceDep, _: UsuarioAtualDep
-) -> UsinaResponse:
-    return await servico.criar(dados)
+router = APIRouter(prefix="/usina", tags=["Usina"])
 
 
-@router.get("", response_model=list[UsinaResponse])
-async def listar_usinas(
-    servico: UsinaServiceDep,
-    _: UsuarioAtualDep,
-    limite: int = Query(default=50, ge=1, le=200),
-    deslocamento: int = Query(default=0, ge=0),
-) -> list[UsinaResponse]:
-    return await servico.listar(limite, deslocamento)
+@router.get("", response_model=UsinaResponse, summary="Dados da usina da instalação")
+async def obter_usina(servico: UsinaServiceDep, _: UsuarioLiberadoDep) -> UsinaResponse:
+    return await servico.obter()
 
 
-@router.get("/{usina_id}", response_model=UsinaResponse)
-async def obter_usina(
-    usina_id: UUID, servico: UsinaServiceDep, _: UsuarioAtualDep
-) -> UsinaResponse:
-    return await servico.obter(usina_id)
-
-
-@router.patch("/{usina_id}", response_model=UsinaResponse)
+@router.patch("", response_model=UsinaResponse, summary="Edita a usina (gestão)")
 async def atualizar_usina(
-    usina_id: UUID, dados: UsinaAtualizar, servico: UsinaServiceDep, _: UsuarioAtualDep
+    dados: UsinaAtualizar, servico: UsinaServiceDep, gestor: GestorDep
 ) -> UsinaResponse:
-    return await servico.atualizar(usina_id, dados)
-
-
-@router.delete("/{usina_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def remover_usina(
-    usina_id: UUID, servico: UsinaServiceDep, _: UsuarioAtualDep
-) -> None:
-    await servico.remover(usina_id)
+    return await servico.atualizar(dados, por=gestor)
