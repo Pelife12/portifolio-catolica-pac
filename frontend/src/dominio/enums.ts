@@ -6,7 +6,7 @@
  * apenas as reaproveitam.
  */
 
-export type PapelUsuario = 'administrador' | 'gestor' | 'operador'
+export type PapelUsuario = 'gestor' | 'operador'
 
 export type CategoriaResiduo = 'rico_em_carbono' | 'rico_em_nitrogenio'
 

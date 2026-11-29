@@ -40,7 +40,6 @@ export const ROTULO_CATEGORIA_RESIDUO: Record<CategoriaResiduo, string> = {
 }
 
 export const ROTULO_PAPEL: Record<PapelUsuario, string> = {
-  administrador: 'Administrador',
   gestor: 'Gestor',
   operador: 'Operador',
 }

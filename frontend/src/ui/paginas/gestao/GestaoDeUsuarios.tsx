@@ -16,7 +16,7 @@ import {
   usarUsuarios,
 } from '@/aplicacao/hooks/usar-gestao'
 import { usarUsuarioAtual } from '@/aplicacao/hooks/usar-sessao'
-import { gerarSenhaProvisoria, papeisAtribuiveis, TAMANHO_MINIMO_DA_SENHA } from '@/dominio/acesso'
+import { gerarSenhaProvisoria, PAPEIS, TAMANHO_MINIMO_DA_SENHA } from '@/dominio/acesso'
 import { ROTULO_PAPEL } from '@/dominio/rotulos'
 import { descreverErro } from '@/infraestrutura/http/erros'
 import { Botao } from '@/ui/componentes/Botao'
@@ -70,7 +70,6 @@ export function GestaoDeUsuarios() {
 
       {cadastrando && eu ? (
         <NovoUsuario
-          papelDeQuemCria={eu.papel}
           aoCancelar={() => definirCadastrando(false)}
           aoCriar={(credencial) => {
             definirCadastrando(false)
@@ -148,11 +147,9 @@ function EntregaDeSenha({ credencial, aoFechar }: { credencial: Credencial; aoFe
 }
 
 function NovoUsuario({
-  papelDeQuemCria,
   aoCancelar,
   aoCriar,
 }: {
-  papelDeQuemCria: PapelUsuario
   aoCancelar: () => void
   aoCriar: (credencial: Credencial) => void
 }) {
@@ -209,7 +206,7 @@ function NovoUsuario({
           value={email}
           onChange={(evento) => definirEmail(evento.target.value)}
         />
-        <SeletorDePapel papelDeQuemAtribui={papelDeQuemCria} value={papel} aoMudar={definirPapel} />
+        <SeletorDePapel value={papel} aoMudar={definirPapel} />
         <div className="campo-com-acao">
           <CampoDeTexto
             rotulo="Senha provisória"
@@ -244,21 +241,16 @@ function NovoUsuario({
 }
 
 function SeletorDePapel({
-  papelDeQuemAtribui,
   value,
   aoMudar,
   disabled,
   auxiliar,
 }: {
-  papelDeQuemAtribui: PapelUsuario
   value: PapelUsuario
   aoMudar: (papel: PapelUsuario) => void
   disabled?: boolean
   auxiliar?: string
 }) {
-  const papeis = papeisAtribuiveis(papelDeQuemAtribui)
-  // Um administrador editado por um gestor continua visível na lista.
-  const opcoes = papeis.includes(value) ? papeis : [...papeis, value]
   return (
     <Seletor
       rotulo="Perfil"
@@ -268,7 +260,7 @@ function SeletorDePapel({
         auxiliar ??
         'Operador: leiras, coletas e alertas. Gestor: tudo isso, mais laudo em PDF e esta gestão.'
       }
-      opcoes={opcoes.map((p) => ({ valor: p, texto: ROTULO_PAPEL[p] }))}
+      opcoes={PAPEIS.map((p) => ({ valor: p, texto: ROTULO_PAPEL[p] }))}
       onChange={(evento) => aoMudar(evento.target.value as PapelUsuario)}
     />
   )
@@ -284,8 +276,6 @@ function ItemDeUsuario({
   aoRedefinir: (senha: string) => void
 }) {
   const ehVoce = usuario.id === eu.id
-  // Gestor não mexe em administrador; a API recusa do mesmo jeito.
-  const podeMexer = eu.papel === 'administrador' || usuario.papel !== 'administrador'
   const [editando, definirEditando] = useState(false)
   const atualizar = usarAtualizarUsuario()
   const redefinir = usarRedefinirSenha()
@@ -327,40 +317,38 @@ function ItemDeUsuario({
           <p className="texto-secundario">{usuario.email}</p>
         </div>
 
-        {podeMexer ? (
-          <div className="item-gestao__acoes">
-            <Botao variante="secundario" disabled={ocupado} onClick={() => definirEditando(true)}>
-              Editar
-            </Botao>
-            {!ehVoce ? (
-              <>
+        <div className="item-gestao__acoes">
+          <Botao variante="secundario" disabled={ocupado} onClick={() => definirEditando(true)}>
+            Editar
+          </Botao>
+          {!ehVoce ? (
+            <>
+              <Botao
+                variante="secundario"
+                disabled={ocupado}
+                onClick={() =>
+                  atualizar.mutate({ id: usuario.id, dados: { ativo: !usuario.ativo } })
+                }
+              >
+                {usuario.ativo ? 'Desativar' : 'Reativar'}
+              </Botao>
+              {usuario.ativo ? (
                 <Botao
-                  variante="secundario"
+                  variante="texto"
                   disabled={ocupado}
-                  onClick={() =>
-                    atualizar.mutate({ id: usuario.id, dados: { ativo: !usuario.ativo } })
-                  }
+                  carregando={redefinir.isPending}
+                  textoCarregando="Redefinindo…"
+                  onClick={() => {
+                    const senha = gerarSenhaProvisoria()
+                    redefinir.mutate({ id: usuario.id, senha }, { onSuccess: () => aoRedefinir(senha) })
+                  }}
                 >
-                  {usuario.ativo ? 'Desativar' : 'Reativar'}
+                  Redefinir senha
                 </Botao>
-                {usuario.ativo ? (
-                  <Botao
-                    variante="texto"
-                    disabled={ocupado}
-                    carregando={redefinir.isPending}
-                    textoCarregando="Redefinindo…"
-                    onClick={() => {
-                      const senha = gerarSenhaProvisoria()
-                      redefinir.mutate({ id: usuario.id, senha }, { onSuccess: () => aoRedefinir(senha) })
-                    }}
-                  >
-                    Redefinir senha
-                  </Botao>
-                ) : null}
-              </>
-            ) : null}
-          </div>
-        ) : null}
+              ) : null}
+            </>
+          ) : null}
+        </div>
       </div>
 
       {erro ? <FaixaDeErro titulo="Não foi possível concluir">{descreverErro(erro)}</FaixaDeErro> : null}
@@ -427,7 +415,6 @@ function EdicaoDeUsuario({
           onChange={(evento) => definirEmail(evento.target.value)}
         />
         <SeletorDePapel
-          papelDeQuemAtribui={eu.papel}
           value={papel}
           aoMudar={definirPapel}
           disabled={ehVoce}

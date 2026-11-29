@@ -5,19 +5,13 @@ import type { PapelUsuario } from './enums'
 /** Mesmo mínimo do backend (dto/usuario.py). */
 export const TAMANHO_MINIMO_DA_SENHA = 8
 
-const PAPEIS_DE_GESTAO: readonly PapelUsuario[] = ['gestor', 'administrador']
-
 /** Gestão: usina, usuários, catálogo de resíduos e o laudo em PDF. */
 export function ehGestao(papel: PapelUsuario | undefined): boolean {
-  return papel !== undefined && PAPEIS_DE_GESTAO.includes(papel)
+  return papel === 'gestor'
 }
 
-/** Papéis que quem está logado pode atribuir: só administrador cria administrador. */
-export function papeisAtribuiveis(papelDeQuemAtribui: PapelUsuario): PapelUsuario[] {
-  return papelDeQuemAtribui === 'administrador'
-    ? ['operador', 'gestor', 'administrador']
-    : ['operador', 'gestor']
-}
+/** Perfis que o gestor atribui na gestão de usuários. */
+export const PAPEIS: readonly PapelUsuario[] = ['operador', 'gestor']
 
 /**
  * Senha provisória para entregar ao usuário (ou ditar no pátio): sem

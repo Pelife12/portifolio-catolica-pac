@@ -4,21 +4,14 @@ import {
   ehGestao,
   etapaPendente,
   gerarSenhaProvisoria,
-  papeisAtribuiveis,
   TAMANHO_MINIMO_DA_SENHA,
 } from './acesso'
 
 describe('acesso', () => {
-  it('gestão é gestor ou administrador', () => {
+  it('gestão é só o gestor', () => {
     expect(ehGestao('gestor')).toBe(true)
-    expect(ehGestao('administrador')).toBe(true)
     expect(ehGestao('operador')).toBe(false)
     expect(ehGestao(undefined)).toBe(false)
-  })
-
-  it('só administrador atribui o papel de administrador', () => {
-    expect(papeisAtribuiveis('gestor')).toEqual(['operador', 'gestor'])
-    expect(papeisAtribuiveis('administrador')).toContain('administrador')
   })
 
   it('senha provisória legível e acima do mínimo da API', () => {

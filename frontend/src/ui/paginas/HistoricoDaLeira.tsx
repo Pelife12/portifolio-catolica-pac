@@ -38,7 +38,7 @@ export function HistoricoDaLeira() {
   const emitirLaudo = usarEmitirLaudo()
   const { data: usuario } = usarUsuarioAtual()
   // Mesma regra da API: o laudo é emitido pela gestão, não pelo operador de campo.
-  const podeEmitirLaudo = usuario?.papel === 'gestor' || usuario?.papel === 'administrador'
+  const podeEmitirLaudo = usuario?.papel === 'gestor'
 
   const resumo =
     leira.data && afericoes.data
