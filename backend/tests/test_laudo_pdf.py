@@ -10,7 +10,7 @@ from app.application.dto.laudo import (
     ItemDaComposicaoDoLaudo,
 )
 from app.domain.services.conclusao_do_ciclo import ConclusaoDoCiclo, SituacaoDoCiclo
-from app.infrastructure.relatorios.laudo_pdf_reportlab import GeradorDeLaudoReportLab
+from app.infrastructure.relatorios.laudo_pdf_reportlab import EMBLEMA, GeradorDeLaudoReportLab
 
 AGORA = datetime(2026, 11, 12, 15, 0, tzinfo=UTC)
 MONTAGEM = AGORA - timedelta(days=12)
@@ -87,3 +87,11 @@ def test_historico_longo_gera_documento_maior_sem_erro():
 
     # 150 linhas não cabem numa página A4: o documento quebra e cresce.
     assert len(longo) > len(curto)
+
+
+def test_cabecalho_traz_o_emblema_do_serco():
+    assert EMBLEMA.is_file()
+    conteudo = GeradorDeLaudoReportLab().gerar(dados(2))
+
+    # A imagem entra no PDF como XObject; o quadrado "S" antigo era só texto.
+    assert b"/Subtype /Image" in conteudo

@@ -10,6 +10,7 @@ do português sem embutir arquivo de fonte.
 from datetime import datetime
 from decimal import Decimal
 from io import BytesIO
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from reportlab.lib import colors
@@ -18,6 +19,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.platypus import (
+    Image,
     KeepTogether,
     Paragraph,
     SimpleDocTemplate,
@@ -31,6 +33,9 @@ from app.application.ports.relatorios import GeradorDeLaudo
 from app.domain.services.conclusao_do_ciclo import SituacaoDoCiclo
 
 FUSO = ZoneInfo("America/Sao_Paulo")
+
+# Emblema circular do SERCO, recortado da logo em alta resolução (fundo transparente).
+EMBLEMA = Path(__file__).parent / "recursos" / "serco-emblema.png"
 
 # Paleta do canvas convertida para RGB (tema claro).
 TINTA = colors.HexColor("#1b2430")
@@ -167,20 +172,7 @@ class GeradorDeLaudoReportLab(GeradorDeLaudo):
 
     # ------------------------------------------------------------------
     def _cabecalho(self, dados: DadosDoLaudo, largura: float) -> Table:
-        marca = Table(
-            [[Paragraph('<font color="white"><b>S</b></font>', _ESTILOS["valor"])]],
-            colWidths=[11 * mm],
-            rowHeights=[11 * mm],
-        )
-        marca.setStyle(
-            TableStyle(
-                [
-                    ("BACKGROUND", (0, 0), (-1, -1), ACENTO),
-                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-                ]
-            )
-        )
+        marca = Image(str(EMBLEMA), width=16 * mm, height=16 * mm, mask="auto")
         identificacao = [
             Paragraph("Laudo de rastreabilidade de compostagem", _ESTILOS["titulo"]),
             Paragraph("Conformidade da fase termofílica · MAPA", _ESTILOS["subtitulo"]),
@@ -191,7 +183,7 @@ class GeradorDeLaudoReportLab(GeradorDeLaudo):
         ]
         tabela = Table(
             [[marca, identificacao, numero]],
-            colWidths=[14 * mm, largura - 14 * mm - 62 * mm, 62 * mm],
+            colWidths=[19 * mm, largura - 19 * mm - 62 * mm, 62 * mm],
         )
         tabela.setStyle(
             TableStyle(
