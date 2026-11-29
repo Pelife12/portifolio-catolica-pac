@@ -29,3 +29,6 @@ Thumbs.db
 
 # Cache incremental do TypeScript
 *.tsbuildinfo
+
+# Saída dos testes E2E (prints, vídeos e laudos gerados)
+e2e/saida/

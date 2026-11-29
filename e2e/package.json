@@ -1,0 +1,14 @@
+{
+  "name": "serco-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Testes ponta a ponta do SERCO (Playwright): online, offline, API e banco, com prints e vídeo.",
+  "scripts": {
+    "principal": "bash ambiente.sh && node e2e-principal.mjs",
+    "demo": "bash ambiente.sh demo && node e2e-demo.mjs",
+    "video": "python montar_video.py saida"
+  },
+  "devDependencies": {
+    "playwright": "1.48.2"
+  }
+}
