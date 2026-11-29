@@ -62,13 +62,7 @@ Artigo científico completo formatado no padrão da Sociedade Brasileira de Comp
 
 ## 📸 O sistema em uso
 
-As imagens e o vídeo abaixo foram gerados pelos [testes ponta a ponta](e2e/README.md), rodando o build de produção numa homologação limpa.
-
-### Vídeo de demonstração
-
-[![Prévia do vídeo de demonstração do SERCO](docs/video/serco-demonstracao.gif)](docs/video/serco-demonstracao.mp4)
-
-**[▶ Assistir ao vídeo completo (MP4, 2 min)](docs/video/serco-demonstracao.mp4)**: primeiro acesso da gestora, gestão, traço da leira, coletas, alerta do motor, trava de 24 h, operador no celular com e sem rede, laudos conforme e não conforme.
+As telas abaixo foram capturadas pelos [testes ponta a ponta](e2e/README.md), rodando o build de produção numa homologação limpa.
 
 ### Primeiro acesso e gestão
 
@@ -129,8 +123,8 @@ Todas as entregas do cronograma (06/08 a 03/12) estão implementadas:
 | --- | --- |
 | `backend/` | API FastAPI em Clean Architecture, PostgreSQL e migrations Alembic |
 | `frontend/` | PWA em React, instalável e operável offline ([frontend/README.md](frontend/README.md)) |
-| `e2e/` | Testes ponta a ponta com Playwright, que também geram os prints e o vídeo ([e2e/README.md](e2e/README.md)) |
-| `docs/` | Imagens e vídeo de demonstração usados neste README |
+| `e2e/` | Testes ponta a ponta com Playwright, que também capturam as telas ([e2e/README.md](e2e/README.md)) |
+| `docs/` | Imagens das telas usadas neste README |
 
 ### Testes
 
