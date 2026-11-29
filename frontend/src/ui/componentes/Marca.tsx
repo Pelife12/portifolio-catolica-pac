@@ -15,7 +15,7 @@ import logoClaro from '@/assets/marca/serco-logo.webp'
 import logoEscuro from '@/assets/marca/serco-logo-escuro.webp'
 import { usarTema } from '@/ui/hooks/usar-tema'
 
-const NOME_COMPLETO = 'SERCO · Sistema de Controle e Rastreabilidade da Compostagem Orgânica'
+const NOME_COMPLETO = 'SERCO · Sistema Especialista para Rastreabilidade de Compostagem Orgânica'
 
 export function LogoCompleto({ className }: { className?: string }) {
   const { tema } = usarTema()
