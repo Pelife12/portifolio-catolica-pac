@@ -55,6 +55,8 @@ export function descreverErro(erro: unknown): string {
     if (erro.travaTemporal) {
       return `Coleta recusada pela trava de ${JANELA_RETROATIVA_HORAS} horas. Confira a data e a hora do aparelho.`
     }
+    // No login, 401 é e-mail ou senha errados (ou usuário inativo), não sessão vencida.
+    if (erro.codigo === 'CredenciaisInvalidas') return 'E-mail ou senha incorretos, ou usuário inativo.'
     if (erro.naoAutenticado) return 'Sessão expirada. Entre novamente para continuar.'
     // A mensagem da API já diz o que falta (trocar a senha, cadastrar a usina).
     if (erro.pendencia) return erro.message
