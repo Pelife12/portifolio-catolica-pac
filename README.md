@@ -60,7 +60,55 @@ O ciclo de desenvolvimento e implantação do software está dimensionado em 6 S
 Artigo científico completo formatado no padrão da Sociedade Brasileira de Computação (SBC), contendo a fundamentação teórica, análise de trabalhos correlatos, modelagem da arquitetura e conclusões do planejamento.
 [PAC_COMPOSTAGEM_N3.pdf](https://github.com/user-attachments/files/28938844/PAC_COMPOSTAGEM_N3.pdf)
 
-Design teste feito até o momento: https://claude.ai/code/artifact/75ba4c83-95e3-4581-8ee2-2067499bf65b
+## 📸 O sistema em uso
+
+As imagens e o vídeo abaixo foram gerados pelos [testes ponta a ponta](e2e/README.md), rodando o build de produção numa homologação limpa.
+
+### Vídeo de demonstração
+
+[![Prévia do vídeo de demonstração do SERCO](docs/video/serco-demonstracao.gif)](docs/video/serco-demonstracao.mp4)
+
+**[▶ Assistir ao vídeo completo (MP4, 2 min)](docs/video/serco-demonstracao.mp4)**: primeiro acesso da gestora, gestão, traço da leira, coletas, alerta do motor, trava de 24 h, operador no celular com e sem rede, laudos conforme e não conforme.
+
+### Primeiro acesso e gestão
+
+| | |
+| --- | --- |
+| ![Tela de login](docs/imagens/01-login.png) | ![Troca obrigatória da senha provisória](docs/imagens/02-troca-de-senha.png) |
+| **Login.** Instalação nova: só existe a gestora inicial, criada pelo `.env`. | **Primeiro acesso.** A senha provisória precisa ser trocada antes de qualquer tela. |
+| ![Cadastro da usina com escolha de resíduos](docs/imagens/03-cadastro-da-usina.png) | ![Catálogo de resíduos da usina](docs/imagens/05-gestao-residuos.png) |
+| **Cadastro da usina.** CNPJ validado, GPS e escolha dos resíduos do catálogo padrão. | **Gestão › Resíduos.** Ativos, inativos e lixeira, com os teores editáveis. |
+| ![Exclusão definitiva na lixeira com confirmação](docs/imagens/06-lixeira-confirmacao.png) | ![Senha provisória entregue uma única vez](docs/imagens/07-usuario-criado.png) |
+| **Lixeira.** Restaurar ou excluir de vez, com confirmação. | **Novo usuário.** A senha provisória aparece uma única vez, para entregar à pessoa. |
+
+### Leiras, traço e coletas
+
+| | |
+| --- | --- |
+| ![Traço calculado na montagem da leira](docs/imagens/10-nova-leira-traco.png) | ![Traço fora do ideal com orientação](docs/imagens/11-traco-fora-do-ideal.png) |
+| **Nova leira (RF01).** C/N 30,4 e umidade 52,7 %, dentro do ideal. | **Mistura desequilibrada.** Só esterco: o sistema orienta a correção. |
+| ![Alerta de queda brusca logo após a coleta](docs/imagens/14-alerta-na-coleta.png) | ![Coleta retroativa bloqueada pela trava de 24h](docs/imagens/15-trava-24h.png) |
+| **Motor de alertas (RF03).** Queda de 11,5 °C detectada na hora. | **Trava de 24 h (RF02).** O app avisa antes; API e banco também recusam. |
+
+### No pátio, pelo celular (online e offline)
+
+| | | |
+| :---: | :---: | :---: |
+| <img src="docs/imagens/37-demo-coleta-celular.png" width="230" alt="Coleta de temperatura no celular"> | <img src="docs/imagens/23-coleta-offline.png" width="230" alt="Coleta salva no aparelho sem rede"> | <img src="docs/imagens/24-fila-offline.png" width="230" alt="Fila de envio offline"> |
+| **Coleta.** +/− de 0,5 °C, GPS obrigatório. | **Sem rede.** A coleta fica salva no aparelho. | **Fila de envio.** Sobe sozinha quando a rede volta. |
+| <img src="docs/imagens/22-offline-leiras.png" width="230" alt="Lista de leiras aberta sem rede"> | <img src="docs/imagens/25-fila-rejeitada.png" width="230" alt="Coleta antiga recusada na sincronização"> | <img src="docs/imagens/21-operador-historico.png" width="230" alt="Histórico da leira visto pelo operador"> |
+| **App offline.** Abre do cache, com a lista consultável. | **Recusa na fila.** Coleta com mais de 24 h espera o operador. | **Operador.** Laudo e gestão bloqueados também na API. |
+
+### Painel, alertas e laudo
+
+| | |
+| --- | --- |
+| ![Painel de gestão](docs/imagens/31-demo-painel.png) | ![Central de alertas com alerta crítico](docs/imagens/32-demo-alertas.png) |
+| **Painel do pátio.** Situação de cada leira no ciclo. | **Central de alertas.** LR-102 não atingiu 55 °C em 72 h. |
+| ![Histórico da LR-101 com curva de temperatura](docs/imagens/33-demo-historico-lr101.png) | ![Painel no tema escuro](docs/imagens/35-demo-painel-escuro.png) |
+| **Histórico da leira.** Curva, faixa termofílica e medições. | **Tema escuro**, com o mesmo contraste AA. |
+| ![Laudo PDF conforme](docs/imagens/39-laudo-conforme.png) | ![Laudo PDF não conforme](docs/imagens/40-laudo-nao-conforme.png) |
+| **Laudo PDF (RF04) · conforme.** Histórico, autores, GPS e hash SHA-256. | **Laudo PDF · não conforme.** O prazo venceu sem a fase termofílica. |
 
 ## 🛠️ Estado do desenvolvimento
 
@@ -81,6 +129,22 @@ Todas as entregas do cronograma (06/08 a 03/12) estão implementadas:
 | --- | --- |
 | `backend/` | API FastAPI em Clean Architecture, PostgreSQL e migrations Alembic |
 | `frontend/` | PWA em React, instalável e operável offline ([frontend/README.md](frontend/README.md)) |
+| `e2e/` | Testes ponta a ponta com Playwright, que também geram os prints e o vídeo ([e2e/README.md](e2e/README.md)) |
+| `docs/` | Imagens e vídeo de demonstração usados neste README |
+
+### Testes
+
+| Camada | Ferramenta | Cobertura |
+| --- | --- | --- |
+| Backend | pytest (138 testes) | Regras puras (traço, trava de 24 h, motor, conclusão do ciclo, CNPJ), serviços com dublês em memória, guardas de acesso via HTTP, JWT, PDF e tradução de erros do banco |
+| Frontend | Vitest (47 testes) | Domínio do cliente (janela temporal, ciclo, temperatura, umidade, acesso, CNPJ), sincronizador da fila offline e mensagens de erro |
+| Ponta a ponta | Playwright (59 passos) | Primeiro acesso, gestão, leiras, coletas online e **offline**, alertas, laudo, perfis, e verificações diretas na API e no PostgreSQL (gatilhos, `audit_log` imutável, idempotência, bcrypt, `Server-Timing`) |
+
+```bash
+cd backend && pytest -q                     # API
+cd frontend && npm run teste                # PWA
+cd e2e && npm install && npm run principal  # ponta a ponta (sobe uma homologação isolada)
+```
 
 ### Desenvolvimento
 
@@ -144,4 +208,4 @@ Só roda numa instalação ainda sem usina (logo depois de `.\serco zerar-banco`
 > Os dados históricos da demonstração são gravados com os gatilhos desligados **apenas dentro da transação do script**, porque aferições de dias atrás violam a trava de 24h. Nenhum caminho da API consegue fazer isso.
 
 ---
-*Este projeto foi desenvolvido como requisito de avaliação (N3) acadêmica, focado na etapa de Engenharia de Requisitos e Planejamento Arquitetural de Software.*
+*Este projeto foi desenvolvido como requisito de avaliação (N3) acadêmica, da engenharia de requisitos e do planejamento arquitetural até a implementação, os testes e a homologação.*
