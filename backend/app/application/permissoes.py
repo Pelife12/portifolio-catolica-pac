@@ -1,24 +1,22 @@
 """Quem pode o quê no SERCO.
 
-| Ação                                              | Operador | Gestor | Admin |
-|---------------------------------------------------|----------|--------|-------|
-| Leiras: cadastrar, editar, compor, aferir, alertas |    sim   |   sim  |  sim  |
-| Emitir laudo PDF                                  |     -    |   sim  |  sim  |
-| Usuários, resíduos e dados da usina               |     -    |   sim  |  sim  |
-| Criar ou promover administrador                   |     -    |    -   |  sim  |
+| Ação                                               | Operador | Gestor |
+|----------------------------------------------------|----------|--------|
+| Leiras: cadastrar, editar, compor, aferir, alertas |    sim   |   sim  |
+| Emitir laudo PDF                                   |     -    |   sim  |
+| Usuários, resíduos e dados da usina                |     -    |   sim  |
 
 O operador é quem está no pátio: faz tudo o que diz respeito às leiras, menos o
-laudo, que sai assinado como responsável técnico.
+laudo, que sai assinado como responsável técnico. Não há papel acima do gestor:
+a instalação atende uma usina só, e o gestor é quem responde por ela.
 """
 
 from app.domain.exceptions import AcessoNegado
 from app.infrastructure.database.models.enums import PapelUsuario
 
-PAPEIS_DE_GESTAO = frozenset({PapelUsuario.GESTOR, PapelUsuario.ADMINISTRADOR})
-
 
 def eh_gestao(papel: PapelUsuario) -> bool:
-    return papel in PAPEIS_DE_GESTAO
+    return papel is PapelUsuario.GESTOR
 
 
 def exigir_gestao(papel: PapelUsuario) -> None:

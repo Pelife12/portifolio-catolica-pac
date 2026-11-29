@@ -81,7 +81,7 @@ class UsuarioRepository(ABC):
 
     @abstractmethod
     async def contar_gestores_ativos(self, usina_id: UUID | None) -> int:
-        """Gestores e administradores ativos da usina (a usina nunca fica sem dono)."""
+        """Gestores ativos da usina (a usina nunca fica sem dono)."""
 
 
 class AfericaoRepository(ABC):

@@ -6,7 +6,6 @@ import sqlalchemy as sa
 
 
 class PapelUsuario(str, Enum):
-    ADMINISTRADOR = "administrador"
     GESTOR = "gestor"
     OPERADOR = "operador"
 

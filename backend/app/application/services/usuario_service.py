@@ -6,8 +6,7 @@ Regras:
 - não há exclusão: quem registrou aferições continua na trilha de auditoria;
   o caminho é desativar (e reativar, se for o caso);
 - ninguém muda o próprio papel nem se desativa (evita trancar a si mesmo);
-- a usina nunca fica sem ao menos um gestor ativo;
-- só administrador cria ou promove alguém a administrador.
+- a usina nunca fica sem ao menos um gestor ativo.
 """
 
 from uuid import UUID
@@ -18,17 +17,16 @@ from app.application.dto.usuario import (
     UsuarioCriar,
     UsuarioResponse,
 )
-from app.application.permissoes import PAPEIS_DE_GESTAO, exigir_gestao
+from app.application.permissoes import eh_gestao, exigir_gestao
 from app.application.ports.repositorios import AuditoriaRepository, UsuarioRepository
 from app.application.ports.seguranca import HashDeSenha
 from app.application.services.auditoria import registrar, valores_auditaveis
 from app.domain.exceptions import (
-    AcessoNegado,
     EntidadeDuplicada,
     RecursoNaoEncontrado,
     RegraDeNegocioViolada,
 )
-from app.infrastructure.database.models.enums import AcaoAuditoria, PapelUsuario
+from app.infrastructure.database.models.enums import AcaoAuditoria
 from app.infrastructure.database.models.usuario import Usuario
 
 
@@ -45,7 +43,6 @@ class UsuarioService:
 
     async def criar(self, dados: UsuarioCriar, por: Usuario) -> UsuarioResponse:
         exigir_gestao(por.papel)
-        self._exigir_permissao_para_papel(dados.papel, por)
         email = dados.email.strip().lower()
         if await self._repo.obter_por_email(email) is not None:
             raise EntidadeDuplicada("Já existe um usuário com esse e-mail.")
@@ -91,10 +88,6 @@ class UsuarioService:
             raise RegraDeNegocioViolada(
                 "Você não pode mudar o próprio papel nem se desativar. Peça a outro gestor."
             )
-        if "papel" in alteracoes:
-            self._exigir_permissao_para_papel(alteracoes["papel"], por)
-            if usuario.papel is PapelUsuario.ADMINISTRADOR:
-                self._exigir_permissao_para_papel(PapelUsuario.ADMINISTRADOR, por)
         if "email" in alteracoes:
             alteracoes["email"] = alteracoes["email"].strip().lower()
             if alteracoes["email"] != usuario.email and await self._repo.obter_por_email(
@@ -126,8 +119,6 @@ class UsuarioService:
         usuario = await self._da_mesma_usina(usuario_id, por)
         if usuario.id == por.id:
             raise RegraDeNegocioViolada("Para a sua própria senha, use a troca de senha da conta.")
-        if usuario.papel is PapelUsuario.ADMINISTRADOR:
-            self._exigir_permissao_para_papel(PapelUsuario.ADMINISTRADOR, por)
 
         usuario.senha_hash = self._hash.gerar_hash(dados.senha_provisoria)
         usuario.troca_de_senha_obrigatoria = True
@@ -150,16 +141,11 @@ class UsuarioService:
             raise RecursoNaoEncontrado("Usuário não encontrado.")
         return usuario
 
-    @staticmethod
-    def _exigir_permissao_para_papel(papel: PapelUsuario, por: Usuario) -> None:
-        if papel is PapelUsuario.ADMINISTRADOR and por.papel is not PapelUsuario.ADMINISTRADOR:
-            raise AcessoNegado("Só um administrador pode criar ou alterar administradores.")
-
     async def _garantir_gestor_restante(self, usuario: Usuario, alteracoes: dict) -> None:
         """Bloqueia a mudança que deixaria a usina sem nenhum gestor ativo."""
-        hoje_gestor_ativo = usuario.ativo and usuario.papel in PAPEIS_DE_GESTAO
+        hoje_gestor_ativo = usuario.ativo and eh_gestao(usuario.papel)
         continua_gestor_ativo = alteracoes.get("ativo", usuario.ativo) and (
-            alteracoes.get("papel", usuario.papel) in PAPEIS_DE_GESTAO
+            eh_gestao(alteracoes.get("papel", usuario.papel))
         )
         if hoje_gestor_ativo and not continua_gestor_ativo:
             if await self._repo.contar_gestores_ativos(usuario.usina_id) <= 1:

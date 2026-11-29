@@ -346,7 +346,7 @@ UsuarioLiberadoDep = Annotated[Usuario, Depends(get_usuario_liberado)]
 
 
 async def get_gestor(usuario: UsuarioLiberadoDep) -> Usuario:
-    """Gestor ou administrador liberado: guarda das rotas de gestão."""
+    """Gestor liberado: guarda das rotas de gestão."""
     exigir_gestao(usuario.papel)
     return usuario
 

@@ -20,6 +20,7 @@ from app.application.dto.laudo import (
     ItemDaComposicaoDoLaudo,
     LaudoEmitido,
 )
+from app.application.permissoes import eh_gestao
 from app.application.ports.relatorios import GeradorDeLaudo
 from app.application.ports.repositorios import (
     AfericaoRepository,
@@ -38,8 +39,6 @@ from app.infrastructure.database.models.enums import AcaoAuditoria, PapelUsuario
 
 # Teto defensivo do histórico de uma leira no laudo (um ciclo tem dezenas de leituras).
 _LIMITE_HISTORICO = 5000
-
-PAPEIS_QUE_EMITEM_LAUDO = frozenset({PapelUsuario.GESTOR, PapelUsuario.ADMINISTRADOR})
 
 
 class LaudoService:
@@ -74,8 +73,8 @@ class LaudoService:
     ) -> LaudoEmitido:
         # O laudo é assinado como "responsável técnico": quem emite é a gestão,
         # não o operador de campo, que só coleta.
-        if papel_do_emissor not in PAPEIS_QUE_EMITEM_LAUDO:
-            raise AcessoNegado("Somente gestor ou administrador pode emitir o laudo.")
+        if not eh_gestao(papel_do_emissor):
+            raise AcessoNegado("Somente o gestor pode emitir o laudo.")
 
         leira = await self._leira_repo.obter_por_id(leira_id)
         if leira is None:

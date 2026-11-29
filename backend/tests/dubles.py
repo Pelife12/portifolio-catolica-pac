@@ -8,7 +8,7 @@ import uuid
 from datetime import UTC, datetime
 from decimal import Decimal
 
-from app.application.permissoes import PAPEIS_DE_GESTAO
+from app.application.permissoes import eh_gestao
 from app.application.ports.repositorios import (
     AuditoriaRepository,
     ResiduoRepository,
@@ -87,7 +87,7 @@ class UsuarioRepoMemoria(UsuarioRepository):
         return sum(
             1
             for u in self.itens.values()
-            if u.usina_id == usina_id and u.ativo and u.papel in PAPEIS_DE_GESTAO
+            if u.usina_id == usina_id and u.ativo and eh_gestao(u.papel)
         )
 
 

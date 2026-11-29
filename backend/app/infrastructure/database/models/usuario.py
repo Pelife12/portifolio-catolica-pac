@@ -1,4 +1,4 @@
-"""Usuário do sistema: operador de campo, gestor ou administrador."""
+"""Usuário do sistema: operador de campo ou gestor."""
 
 from __future__ import annotations
 

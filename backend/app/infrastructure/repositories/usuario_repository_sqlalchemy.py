@@ -58,7 +58,7 @@ class UsuarioRepositorySQLAlchemy(UsuarioRepository):
             .where(
                 Usuario.usina_id == usina_id,
                 Usuario.ativo.is_(True),
-                Usuario.papel.in_([PapelUsuario.GESTOR, PapelUsuario.ADMINISTRADOR]),
+                Usuario.papel == PapelUsuario.GESTOR,
             )
         )
         return resultado.scalar_one()

@@ -130,7 +130,7 @@ async def test_registra_a_emissao_na_trilha_de_auditoria():
     servico, _, auditoria = montar(leira, [afericao(40, "57")])
     emissor = uuid.uuid4()
 
-    laudo = await servico.emitir(leira.id, emissor, "Gestor", PapelUsuario.ADMINISTRADOR)
+    laudo = await servico.emitir(leira.id, emissor, "Gestor", PapelUsuario.GESTOR)
 
     (registro,) = auditoria.registros
     assert registro.acao is AcaoAuditoria.EXPORTAR_LAUDO

@@ -60,13 +60,6 @@ async def test_email_repetido_e_recusado():
         await servico.criar(_novo(), por=gestor)
 
 
-async def test_so_administrador_cria_administrador():
-    servico, gestor, *_ = _cenario()
-
-    with pytest.raises(AcessoNegado, match="administrador"):
-        await servico.criar(_novo(PapelUsuario.ADMINISTRADOR), por=gestor)
-
-
 async def test_gestor_nao_muda_o_proprio_papel_nem_se_desativa():
     servico, gestor, *_ = _cenario(novo_usuario(PapelUsuario.GESTOR, USINA))
 
@@ -90,8 +83,8 @@ async def test_desativar_o_unico_gestor_e_bloqueado():
     # Pela API a regra é defesa em profundidade: quem executa já é um gestor ativo
     # e ninguém altera a si mesmo. Aqui ela é exercitada diretamente.
     servico, gestor, usuarios, _ = _cenario()
-    admin_inativo = novo_usuario(PapelUsuario.ADMINISTRADOR, USINA, ativo=False)
-    usuarios.itens[admin_inativo.id] = admin_inativo
+    gestor_inativo = novo_usuario(PapelUsuario.GESTOR, USINA, ativo=False)
+    usuarios.itens[gestor_inativo.id] = gestor_inativo
 
     with pytest.raises(RegraDeNegocioViolada, match="ao menos um gestor"):
         await servico._garantir_gestor_restante(gestor, {"papel": PapelUsuario.OPERADOR})
