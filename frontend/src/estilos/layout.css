@@ -193,8 +193,12 @@
     background: var(--fundo);
   }
 
+  /* No desktop o texto fica ao lado do ícone: o marcador vai para o canto
+     superior esquerdo, para não cobrir a palavra da aba. */
   .casca__aba__marcador {
-    transform: translate(10px, -10px);
+    top: -10px;
+    left: -11px;
+    transform: none;
   }
 }
 
