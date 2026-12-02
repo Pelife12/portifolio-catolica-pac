@@ -130,8 +130,8 @@ Todas as entregas do cronograma (06/08 a 03/12) estão implementadas:
 
 | Camada | Ferramenta | Cobertura |
 | --- | --- | --- |
-| Backend | pytest (138 testes) | Regras puras (traço, trava de 24 h, motor, conclusão do ciclo, CNPJ), serviços com dublês em memória, guardas de acesso via HTTP, JWT, PDF e tradução de erros do banco |
-| Frontend | Vitest (47 testes) | Domínio do cliente (janela temporal, ciclo, temperatura, umidade, acesso, CNPJ), sincronizador da fila offline e mensagens de erro |
+| Backend | pytest (142 testes) | Regras puras (traço, trava de 24 h, motor, conclusão do ciclo, CNPJ), serviços com dublês em memória, guardas de acesso via HTTP, JWT, PDF e tradução de erros do banco |
+| Frontend | Vitest (49 testes) | Domínio do cliente (janela temporal, ciclo, temperatura, umidade, acesso, CNPJ), sincronizador da fila offline e mensagens de erro |
 | Ponta a ponta | Playwright (59 passos) | Primeiro acesso, gestão, leiras, coletas online e **offline**, alertas, laudo, perfis, e verificações diretas na API e no PostgreSQL (gatilhos, `audit_log` imutável, idempotência, bcrypt, `Server-Timing`) |
 
 ```bash
