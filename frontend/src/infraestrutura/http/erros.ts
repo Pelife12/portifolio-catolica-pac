@@ -65,7 +65,9 @@ export function descreverErro(erro: unknown): string {
     return erro.message
   }
   if (erro instanceof ErroDeRede) {
-    return 'Sem conexão com o servidor. O dado fica salvo no aparelho e sobe quando a rede voltar.'
+    // Só a aferição vai para a fila, e ela não passa por aqui: prometer que "fica
+    // salvo no aparelho" seria falso para login, leira e gestão.
+    return 'Sem conexão com o servidor. Verifique a internet e tente de novo.'
   }
   if (erro instanceof Error && erro.message) return erro.message
   return 'Não foi possível concluir a operação.'

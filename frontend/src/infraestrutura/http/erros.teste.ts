@@ -18,7 +18,8 @@ describe('descreverErro', () => {
     expect(descreverErro(erro)).toMatch(/trava de 24 horas/)
   })
 
-  it('sem rede avisa que o dado fica no aparelho', () => {
-    expect(descreverErro(new ErroDeRede())).toMatch(/salvo no aparelho/)
+  it('sem rede pede nova tentativa e não promete que o dado ficou salvo', () => {
+    expect(descreverErro(new ErroDeRede())).toMatch(/tente de novo/)
+    expect(descreverErro(new ErroDeRede())).not.toMatch(/salvo/)
   })
 })

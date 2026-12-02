@@ -71,7 +71,9 @@ export function HistoricoDaLeira() {
               ? `${ROTULO_STATUS_LEIRA[leira.data.status]} · dia ${diasDesde(
                   leira.data.data_montagem,
                 )} do ciclo`
-              : 'Carregando…'}
+              : leira.isError
+                ? 'Dados indisponíveis'
+                : 'Carregando…'}
           </p>
         </div>
         <div className="pagina__acoes">
@@ -112,7 +114,7 @@ export function HistoricoDaLeira() {
         </div>
       ) : null}
 
-      {leira.isError ? (
+      {leira.isError && !leira.data ? (
         <FaixaDeErro
           titulo="Não foi possível carregar a leira"
           acoes={[{ texto: 'Tentar novamente', ao: () => void leira.refetch() }]}
@@ -184,7 +186,7 @@ export function HistoricoDaLeira() {
               </div>
             ) : null}
           </Cartao>
-        ) : (
+        ) : leira.isError ? null : (
           <Esqueleto altura={180} />
         )}
 
@@ -237,7 +239,7 @@ export function HistoricoDaLeira() {
           <div style={{ marginTop: 'var(--esp-3)' }}>
             {afericoes.isPending ? <ListaEsqueleto itens={4} altura={40} /> : null}
 
-            {afericoes.isError ? (
+            {afericoes.isError && !afericoes.data ? (
               <FaixaDeErro
                 titulo="Não foi possível carregar as aferições"
                 acoes={[{ texto: 'Tentar novamente', ao: () => void afericoes.refetch() }]}

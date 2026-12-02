@@ -33,6 +33,10 @@ const SHELL = [
   '/icones/icone-512.png',
 ]
 
+// "Wi-Fi sem internet": a conexão existe, mas o servidor nunca responde. Havendo
+// cópia guardada, ela é usada depois deste prazo em vez de esperar sem limite.
+const PRAZO_DA_REDE_MS = 4000
+
 const TAG_SINCRONIZACAO = 'sincronizar-afericoes'
 
 // ---------------------------------------------------------------------------
@@ -98,15 +102,26 @@ self.addEventListener('fetch', (evento) => {
   }
 })
 
+/** Rejeita se a rede não responder no prazo; a requisição segue e atualiza o cache. */
+function comPrazo(requisicao) {
+  return new Promise((resolver, rejeitar) => {
+    const relogio = setTimeout(() => rejeitar(new Error('rede sem resposta')), PRAZO_DA_REDE_MS)
+    requisicao.then(resolver, rejeitar).finally(() => clearTimeout(relogio))
+  })
+}
+
 async function navegacao(request) {
-  try {
-    const resposta = await fetch(request)
-    const cache = await caches.open(CACHE_SHELL)
-    cache.put('/index.html', resposta.clone())
+  const cache = await caches.open(CACHE_SHELL)
+  // SPA: qualquer rota abre o mesmo index.html; o React Router resolve o resto.
+  const emCache = await cache.match('/index.html')
+  const daRede = fetch(request).then((resposta) => {
+    // Página de erro do servidor (502 num deploy) não pode virar a cópia offline.
+    if (resposta.ok) cache.put('/index.html', resposta.clone())
     return resposta
+  })
+  try {
+    return await (emCache ? comPrazo(daRede) : daRede)
   } catch {
-    // SPA: qualquer rota abre o mesmo index.html; o React Router resolve o resto.
-    const emCache = await caches.match('/index.html')
     return emCache || Response.error()
   }
 }
@@ -121,12 +136,14 @@ async function cachePrimeiro(request, nomeDoCache) {
 
 async function redePrimeiro(request, nomeDoCache) {
   const cache = await caches.open(nomeDoCache)
-  try {
-    const resposta = await fetch(request)
+  const emCache = await cache.match(request)
+  const daRede = fetch(request).then((resposta) => {
     if (resposta.ok) cache.put(request, resposta.clone())
     return resposta
+  })
+  try {
+    return await (emCache ? comPrazo(daRede) : daRede)
   } catch {
-    const emCache = await cache.match(request)
     if (emCache) {
       // Marca a resposta como vinda do cache para a tela poder avisar o operador.
       const cabecalhos = new Headers(emCache.headers)

@@ -30,6 +30,8 @@ interface Requisicao {
   parametros?: Record<string, string | number | undefined | null>
   /** Requisições públicas (login) não anexam o token. */
   publico?: boolean
+  /** Prazo próprio desta chamada, quando o padrão é longo demais para quem espera. */
+  timeoutMs?: number
 }
 
 const TIMEOUT_PADRAO_MS = 15_000
@@ -79,7 +81,7 @@ export class ClienteHttp {
     const controlador = new AbortController()
     const relogio = setTimeout(
       () => controlador.abort(),
-      this.opcoes.timeoutMs ?? TIMEOUT_PADRAO_MS,
+      requisicao.timeoutMs ?? this.opcoes.timeoutMs ?? TIMEOUT_PADRAO_MS,
     )
 
     let resposta: Response

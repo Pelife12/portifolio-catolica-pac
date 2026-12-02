@@ -39,7 +39,7 @@ function paraCampoLocal(data: Date): string {
 export function NovaAfericao() {
   const { leiraId } = useParams<{ leiraId: string }>()
   const navegar = useNavigate()
-  const { data: leira } = usarLeira(leiraId)
+  const { data: leira, isError: leiraIndisponivel } = usarLeira(leiraId)
   const localizacao = usarLocalizacao()
   const registrar = usarRegistrarAfericao()
 
@@ -115,7 +115,9 @@ export function NovaAfericao() {
           <p className="casca__subtitulo">
             {leira
               ? `${leira.codigo} · dia ${diasDesde(leira.data_montagem)} do ciclo`
-              : 'Carregando leira…'}
+              : leiraIndisponivel
+                ? 'Dados da leira indisponíveis · a coleta pode ser registrada'
+                : 'Carregando leira…'}
           </p>
         </div>
       </div>

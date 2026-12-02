@@ -23,9 +23,17 @@ export function usarLeiras(usinaId?: string) {
 
 export function usarLeira(leiraId: string | undefined) {
   const { leiras } = usarDependencias()
+  const cliente = useQueryClient()
   return useQuery<Leira>({
     queryKey: chaves.leira(leiraId ?? ''),
     queryFn: () => leiras.obter(leiraId as string),
+    // A lista já traz a leira inteira: a tela abre na hora e também sem rede.
+    initialData: () =>
+      cliente
+        .getQueriesData<Leira[]>({ queryKey: ['leiras'] })
+        .flatMap(([, lista]) => lista ?? [])
+        .find((leira) => leira.id === leiraId),
+    initialDataUpdatedAt: 0, // nasce vencido: com rede, busca a versão atual
     enabled: Boolean(leiraId),
   })
 }

@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
+import { LIMITE_DE_AFERICOES } from '@/aplicacao/api/afericoes-api'
 import type { Afericao, AfericaoCriar } from '@/aplicacao/contratos/tipos'
 import { usarDependencias } from '@/aplicacao/dependencias'
 import { novoItemDaFila, type ItemDaFila } from '@/aplicacao/portas/fila-de-afericoes'
@@ -12,9 +13,19 @@ import { chaves } from './chaves'
 
 export function usarAfericoes(leiraId?: string) {
   const { afericoes } = usarDependencias()
+  const cliente = useQueryClient()
   return useQuery<Afericao[]>({
     queryKey: chaves.afericoes(leiraId),
     queryFn: () => afericoes.listar(leiraId),
+    // Parte da lista geral já carregada: sem rede, a leira nunca aberta antes
+    // também mostra o histórico. Lista no teto pode estar cortada e não serve.
+    initialData: () => {
+      if (!leiraId) return undefined
+      const todas = cliente.getQueryData<Afericao[]>(chaves.afericoes())
+      if (!todas || todas.length >= LIMITE_DE_AFERICOES) return undefined
+      return todas.filter((afericao) => afericao.leira_id === leiraId)
+    },
+    initialDataUpdatedAt: 0, // nasce vencido: com rede, busca a versão atual
   })
 }
 
