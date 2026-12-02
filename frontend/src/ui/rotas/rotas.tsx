@@ -22,6 +22,7 @@ import { CadastroDaUsina } from '@/ui/paginas/primeiro-acesso/CadastroDaUsina'
 import { TrocaDeSenhaProvisoria } from '@/ui/paginas/primeiro-acesso/TrocaDeSenhaProvisoria'
 
 import { CAMINHOS } from './caminhos'
+import { RotaComRede } from './RotaComRede'
 import { RotaDeGestao } from './RotaDeGestao'
 import { RotaLiberada } from './RotaLiberada'
 import { RotaProtegida } from './RotaProtegida'
@@ -41,22 +42,26 @@ export function Rotas() {
         <Route element={<RotaLiberada />}>
           <Route element={<CascaDoApp />}>
             <Route path={CAMINHOS.leiras} element={<Leiras />} />
-            {/* Rota estática antes da dinâmica: /leiras/nova não é um id. */}
-            <Route path={CAMINHOS.novaLeira} element={<NovaLeira />} />
-            <Route path={CAMINHOS.leira()} element={<HistoricoDaLeira />} />
             <Route path={CAMINHOS.novaAfericao()} element={<NovaAfericao />} />
             <Route path={CAMINHOS.afericaoRegistrada()} element={<AfericaoRegistrada />} />
-            <Route path={CAMINHOS.painel} element={<Painel />} />
-            <Route path={CAMINHOS.alertas} element={<Alertas />} />
             <Route path={CAMINHOS.fila} element={<FilaDeEnvio />} />
-            <Route path={CAMINHOS.conta} element={<Conta />} />
 
-            <Route element={<RotaDeGestao />}>
-              <Route path={CAMINHOS.gestao} element={<Gestao />}>
-                <Route index element={<Navigate to={CAMINHOS.gestaoResiduos} replace />} />
-                <Route path={CAMINHOS.gestaoResiduos} element={<GestaoDeResiduos />} />
-                <Route path={CAMINHOS.gestaoUsuarios} element={<GestaoDeUsuarios />} />
-                <Route path={CAMINHOS.gestaoUsina} element={<GestaoDaUsina />} />
+            {/* Daqui para baixo, só com internet. */}
+            <Route element={<RotaComRede />}>
+              {/* Rota estática antes da dinâmica: /leiras/nova não é um id. */}
+              <Route path={CAMINHOS.novaLeira} element={<NovaLeira />} />
+              <Route path={CAMINHOS.leira()} element={<HistoricoDaLeira />} />
+              <Route path={CAMINHOS.painel} element={<Painel />} />
+              <Route path={CAMINHOS.alertas} element={<Alertas />} />
+              <Route path={CAMINHOS.conta} element={<Conta />} />
+
+              <Route element={<RotaDeGestao />}>
+                <Route path={CAMINHOS.gestao} element={<Gestao />}>
+                  <Route index element={<Navigate to={CAMINHOS.gestaoResiduos} replace />} />
+                  <Route path={CAMINHOS.gestaoResiduos} element={<GestaoDeResiduos />} />
+                  <Route path={CAMINHOS.gestaoUsuarios} element={<GestaoDeUsuarios />} />
+                  <Route path={CAMINHOS.gestaoUsina} element={<GestaoDaUsina />} />
+                </Route>
               </Route>
             </Route>
 

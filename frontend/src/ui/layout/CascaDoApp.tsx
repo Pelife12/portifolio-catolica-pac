@@ -46,7 +46,7 @@ export function CascaDoApp() {
   const { data: alertasAbertos } = usarAlertas({ status: 'aberto' })
   // Indicador de sincronização (29/10): coletas que ainda estão só no aparelho.
   const { data: fila } = usarFila()
-  usarSincronizacaoAutomatica()
+  const enviadasAgora = usarSincronizacaoAutomatica()
   const marcadores: Record<string, number> = {
     [CAMINHOS.alertas]: alertasAbertos?.length ?? 0,
     // Pendentes e recusadas: as duas pedem atenção do operador.
@@ -107,8 +107,10 @@ export function CascaDoApp() {
           type="button"
           className="botao botao--secundario botao--icone"
           onClick={sair}
+          // Sem rede não dá para entrar de novo: sair impediria as próximas coletas.
+          disabled={!online}
           aria-label="Sair da conta"
-          title="Sair"
+          title={online ? 'Sair' : 'Sair (precisa de internet)'}
         >
           <Icone nome="sair" tamanho={18} />
         </button>
@@ -119,7 +121,16 @@ export function CascaDoApp() {
       {!online ? (
         <p className="faixa-offline" role="status">
           <Icone nome="alerta" tamanho={14} />
-          Sem conexão · as coletas ficam salvas no aparelho
+          Sem internet · só o registro de aferições está disponível
+        </p>
+      ) : null}
+
+      {enviadasAgora > 0 ? (
+        <p className="faixa-offline faixa-offline--enviada" role="status">
+          <Icone nome="confirmado" tamanho={14} />
+          {enviadasAgora === 1
+            ? '1 aferição da fila foi enviada ao servidor'
+            : `${enviadasAgora} aferições da fila foram enviadas ao servidor`}
         </p>
       ) : null}
 

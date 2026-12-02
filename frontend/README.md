@@ -9,6 +9,11 @@ fechado (Background Sync).
 
 ## Modo offline
 
+Sem internet funciona **somente o registro de aferições** nas leiras já
+cadastradas: a lista de leiras, a coleta, a confirmação e a fila de envio. As
+demais telas (cadastro de leira, histórico, painel, alertas, conta e gestão)
+ficam bloqueadas com aviso (`ui/rotas/RotaComRede.tsx`).
+
 | Peça | Onde | O que faz |
 | --- | --- | --- |
 | Manifest + ícones | `public/manifest.webmanifest` | App instalável na tela inicial |

@@ -130,6 +130,11 @@
   letter-spacing: 0.04em;
 }
 
+/* Confirmação de que a fila subiu, quando a rede volta. */
+.faixa-offline--enviada {
+  background: var(--ok);
+}
+
 /* Casca da autenticação: centrada, sem navegação. */
 .casca-auth {
   display: flex;

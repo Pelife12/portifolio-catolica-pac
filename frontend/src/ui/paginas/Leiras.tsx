@@ -17,6 +17,7 @@ import { EstadoVazio } from '@/ui/componentes/EstadoVazio'
 import { FaixaDeErro } from '@/ui/componentes/FaixaDeErro'
 import { Botao } from '@/ui/componentes/Botao'
 import { Selo, type TomDoSelo } from '@/ui/componentes/Selo'
+import { usarStatusDeRede } from '@/ui/hooks/usar-status-de-rede'
 import { CAMINHOS } from '@/ui/rotas/caminhos'
 
 const CLASSE_DA_LEITURA = {
@@ -28,6 +29,7 @@ const CLASSE_DA_LEITURA = {
 
 export function Leiras() {
   const navegar = useNavigate()
+  const online = usarStatusDeRede()
   const { data: leiras, isPending, isError, error, refetch } = usarLeiras()
   // Uma consulta para todas as leiras: a última leitura de cada uma sai daqui.
   const { data: afericoes } = usarAfericoes()
@@ -39,7 +41,9 @@ export function Leiras() {
           <h1>Leiras</h1>
           <p className="texto-secundario">Pátio em acompanhamento</p>
         </div>
-        <Botao onClick={() => navegar(CAMINHOS.novaLeira)}>Nova leira</Botao>
+        <Botao disabled={!online} onClick={() => navegar(CAMINHOS.novaLeira)}>
+          Nova leira
+        </Botao>
       </div>
 
       {isPending ? (

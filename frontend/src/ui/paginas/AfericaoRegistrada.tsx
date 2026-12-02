@@ -67,9 +67,9 @@ export function AfericaoRegistrada() {
           style={naFila ? { borderColor: 'var(--atencao)', color: 'var(--atencao)' } : undefined}
           aria-hidden="true"
         >
-          <Icone nome={naFila ? 'recarregar' : 'confirmado'} tamanho={34} />
+          <Icone nome="confirmado" tamanho={34} />
         </div>
-        <h1>{naFila ? 'Salva no aparelho' : 'Aferição registrada'}</h1>
+        <h1>{naFila ? 'Aferição salva na fila' : 'Aferição registrada'}</h1>
         <p className="confirmacao__valor">{formatarTemperatura(registro.temperatura)} °C</p>
         <Selo tom={fase === 'termofilica' ? 'ok' : fase === 'excessiva' ? 'perigo' : 'atencao'}>
           {fase === 'termofilica'
@@ -79,9 +79,9 @@ export function AfericaoRegistrada() {
               : 'Abaixo de 55 °C'}
         </Selo>
         {naFila ? (
-          <p className="texto-secundario" style={{ maxWidth: '34ch' }}>
-            Sem conexão com o servidor. A coleta está na fila do aparelho e sobe quando a
-            rede voltar.
+          <p role="status" style={{ maxWidth: '34ch' }}>
+            Você está sem internet. A aferição foi registrada neste aparelho e será enviada
+            sozinha quando a rede voltar.
           </p>
         ) : null}
       </div>
@@ -141,6 +141,11 @@ export function AfericaoRegistrada() {
         >
           Nova coleta nesta leira
         </Botao>
+        {naFila ? (
+          <Botao variante="secundario" bloco onClick={() => navegar(CAMINHOS.fila)}>
+            Ver fila de envio
+          </Botao>
+        ) : null}
         <Botao variante="secundario" bloco onClick={() => navegar(CAMINHOS.leiras)}>
           Voltar às leiras
         </Botao>

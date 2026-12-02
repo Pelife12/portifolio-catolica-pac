@@ -1,7 +1,7 @@
 /** Fila local de aferições: leitura para a tela e disparo da sincronização. */
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 import type { ItemDaFila } from '@/aplicacao/portas/fila-de-afericoes'
 import { usarDependencias } from '@/aplicacao/dependencias'
@@ -61,16 +61,35 @@ export function usarReenviarItemDaFila() {
 }
 
 const INTERVALO_DE_TENTATIVA_MS = 60_000
+const DURACAO_DO_AVISO_MS = 8_000
 
 /**
  * Upload silencioso (05/11): com o app aberto, a fila sobe ao abrir, ao voltar a
  * rede, quando o Service Worker pede (Background Sync) e de minuto em minuto
  * enquanto houver pendência. Com o app fechado, quem envia é o próprio SW.
+ *
+ * Devolve quantas coletas acabaram de subir, para a casca avisar o operador.
  */
-export function usarSincronizacaoAutomatica(): void {
+export function usarSincronizacaoAutomatica(): number {
   const { data: itens } = usarFila()
-  const { mutate: sincronizar } = usarSincronizarFila()
+  const { mutateAsync } = usarSincronizarFila()
+  const [enviadasAgora, definirEnviadasAgora] = useState(0)
   const haPendentes = (itens ?? []).some((item) => item.estado === 'pendente')
+
+  const sincronizar = useCallback(() => {
+    mutateAsync()
+      .then(({ enviadas }) => {
+        if (enviadas > 0) definirEnviadasAgora(enviadas)
+      })
+      // Falha não perde nada: a fila continua no aparelho e tenta de novo depois.
+      .catch(() => undefined)
+  }, [mutateAsync])
+
+  useEffect(() => {
+    if (enviadasAgora === 0) return
+    const relogio = setTimeout(() => definirEnviadasAgora(0), DURACAO_DO_AVISO_MS)
+    return () => clearTimeout(relogio)
+  }, [enviadasAgora])
 
   useEffect(() => {
     const disparar = () => sincronizar()
@@ -90,4 +109,6 @@ export function usarSincronizacaoAutomatica(): void {
     }, INTERVALO_DE_TENTATIVA_MS)
     return () => clearInterval(relogio)
   }, [haPendentes, sincronizar])
+
+  return enviadasAgora
 }
