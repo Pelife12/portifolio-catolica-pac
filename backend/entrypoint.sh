@@ -17,5 +17,8 @@ if [ "${AMBIENTE:-desenvolvimento}" = "desenvolvimento" ]; then
     exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 fi
 
-echo "Iniciando a API (${AMBIENTE})..."
-exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2 --proxy-headers
+# PORT vem da plataforma (Railway, Render...); localmente fica a 8000. Atrás do
+# proxy da plataforma, os cabeçalhos X-Forwarded-* dela são confiáveis.
+echo "Iniciando a API (${AMBIENTE}) na porta ${PORT:-8000}..."
+exec uvicorn app.main:app --host 0.0.0.0 --port "${PORT:-8000}" --workers 2 \
+    --proxy-headers --forwarded-allow-ips="*"

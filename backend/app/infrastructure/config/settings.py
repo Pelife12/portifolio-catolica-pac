@@ -2,7 +2,7 @@
 
 from functools import lru_cache
 
-from pydantic import Field, PostgresDsn
+from pydantic import Field, PostgresDsn, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -24,6 +24,17 @@ class Settings(BaseSettings):
         default="postgresql+asyncpg://compostagem:compostagem@localhost:5432/compostagem"
     )
     db_echo: bool = Field(default=False)
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def _usar_driver_assincrono(cls, valor: object) -> object:
+        """Plataformas como o Railway entregam "postgresql://..." (ou "postgres://");
+        a aplicação usa o driver assíncrono asyncpg."""
+        if isinstance(valor, str):
+            for prefixo in ("postgres://", "postgresql://"):
+                if valor.startswith(prefixo):
+                    return "postgresql+asyncpg://" + valor[len(prefixo):]
+        return valor
     db_pool_size: int = Field(default=5)
     db_max_overflow: int = Field(default=10)
 
